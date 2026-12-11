@@ -31,7 +31,7 @@ export default function SOSCountdownScreen({ navigation }: RootProps<'SOSCountdo
   const trigger = async () => {
     if (busy) return;
     setBusy(true);
-    try { await actions.startSos('BUTTON'); navigation.replace('ActiveSOS'); }
+    try { await actions.beginSos('BUTTON'); navigation.replace('ActiveSOS'); }
     catch (e) { toast.show(errorText(e)); setBusy(false); }
   };
 
@@ -42,7 +42,7 @@ export default function SOSCountdownScreen({ navigation }: RootProps<'SOSCountdo
       footer={
         <>
           <Button label="Cancel SOS" variant="outline" icon="x" onPress={() => navigation.goBack()} />
-          <AppText variant="caption" tone="muted" center>Nothing is sent unless you hold for the full three seconds.</AppText>
+          <AppText variant="caption" tone="muted" center>Hold for three seconds, then you still have 10 seconds to cancel.</AppText>
         </>
       }
     >

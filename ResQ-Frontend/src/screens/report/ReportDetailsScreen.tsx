@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { Screen } from '../../components/Screen';
 import { FlowHeader } from '../../components/Headers';
 import { AppText } from '../../components/AppText';
@@ -14,8 +15,8 @@ import { useToast } from '../../components/Toast';
 import { colors, radius } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useApp } from '../../state/store';
-import { incidentLabel, timeOptions } from '../../data/sample';
-import { Urgency } from '../../types';
+import { incidentLabel, timeOptions } from '../../data/categories';
+import { DraftPhoto, Urgency } from '../../types';
 
 const URGENCY: { id: Urgency; radius: string; icon: 'minus-circle' | 'alert-triangle' | 'alert-octagon' }[] = [
   { id: 'Low', radius: '~200 m', icon: 'minus-circle' },
@@ -23,6 +24,14 @@ const URGENCY: { id: Urgency; radius: string; icon: 'minus-circle' | 'alert-tria
   { id: 'High', radius: '~1 km', icon: 'alert-octagon' },
 ];
 const MAX = 500;
+const MAX_PHOTOS = 4;           // server limit per report
+const MAX_BYTES = 5 * 1024 * 1024;
+
+const mimeOf = (a: ImagePicker.ImagePickerAsset): DraftPhoto['mimeType'] => {
+  const m = (a.mimeType || '').toLowerCase();
+  if (m === 'image/png' || m === 'image/webp') return m;
+  return 'image/jpeg';
+};
 
 export default function ReportDetailsScreen({ navigation }: RootProps<'ReportDetails'>) {
   const { state, dispatch } = useApp();
@@ -30,6 +39,21 @@ export default function ReportDetailsScreen({ navigation }: RootProps<'ReportDet
   const d = state.draft;
   const patch = (p: Partial<typeof d>) => dispatch({ type: 'patchDraft', patch: p });
   const radiusText = URGENCY.find((u) => u.id === d.urgency)?.radius;
+
+  const addPhoto = async (camera: boolean) => {
+    const perm = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) { toast.show(camera ? 'Camera permission is off' : 'Photo access is off'); return; }
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6, allowsEditing: false, exif: false,
+      allowsMultipleSelection: !camera, selectionLimit: MAX_PHOTOS - d.photos.length };
+    const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    if (res.canceled) return;
+    const picked: DraftPhoto[] = [];
+    for (const a of res.assets) {
+      if (a.fileSize && a.fileSize > MAX_BYTES) { toast.show('A photo was larger than 5 MB and was skipped'); continue; }
+      picked.push({ uri: a.uri, mimeType: mimeOf(a), size: a.fileSize, width: a.width, height: a.height });
+    }
+    patch({ photos: [...d.photos, ...picked].slice(0, MAX_PHOTOS) });
+  };
 
   return (
     <Screen
@@ -69,31 +93,34 @@ export default function ReportDetailsScreen({ navigation }: RootProps<'ReportDet
         </View>
         <View style={{ marginTop: 10 }}>
           <Input multiline placeholder="Describe what you saw, where, and anything that could help others stay safe." value={d.description}
-            onChangeText={(t) => patch({ description: t.slice(0, MAX) })} maxLength={MAX} />
+            onChangeText={(t: string) => patch({ description: t.slice(0, MAX) })} maxLength={MAX} />
         </View>
       </Card>
 
       <View style={{ gap: 8 }}>
         <View style={styles.between}>
           <AppText variant="h3">Photos <AppText variant="small" tone="muted">(optional)</AppText></AppText>
-          <AppText variant="caption" tone="muted">{d.photoCount} of 2 attached</AppText>
+          <AppText variant="caption" tone="muted">{d.photos.length} of {MAX_PHOTOS} attached</AppText>
         </View>
-        <AppText variant="small" tone="muted">Please don’t photograph faces of people who aren’t involved.</AppText>
+        <AppText variant="small" tone="muted">Please don’t photograph faces of people who aren’t involved. Photos are only seen by moderators.</AppText>
         <View style={styles.photos}>
-          {Array.from({ length: d.photoCount }, (_, i) => (
-            <View key={i} style={[styles.photo, { backgroundColor: i % 2 ? colors.bordeaux : colors.navy }]}>
-              <Icon name="image" size={28} color={colors.horizon} />
-              <AppText variant="caption" tone="onColor">Photo {i + 1}</AppText>
-              <Pressable onPress={() => patch({ photoCount: d.photoCount - 1 })} accessibilityRole="button" accessibilityLabel={`Remove photo ${i + 1}`} style={styles.x}><Icon name="x" size={16} color="#FFFFFF" /></Pressable>
+          {d.photos.map((p, i) => (
+            <View key={p.uri} style={styles.photo}>
+              <Image source={{ uri: p.uri }} style={styles.img} accessibilityLabel={`Photo ${i + 1}`} />
+              <Pressable onPress={() => patch({ photos: d.photos.filter((x) => x.uri !== p.uri) })} accessibilityRole="button" accessibilityLabel={`Remove photo ${i + 1}`} style={styles.x}><Icon name="x" size={16} color="#FFFFFF" /></Pressable>
             </View>
           ))}
-          {d.photoCount < 2 ? (
-            <Pressable onPress={() => patch({ photoCount: d.photoCount + 1 })} accessibilityRole="button" accessibilityLabel="Add photo" style={[styles.photo, styles.add]}>
-              <Icon name="camera" size={26} color={colors.navy} />
-              <AppText variant="bodyStrong">Add photo</AppText>
-            </Pressable>
-          ) : null}
         </View>
+        {d.photos.length < MAX_PHOTOS ? (
+          <View style={styles.photos}>
+            <Pressable onPress={() => addPhoto(true)} accessibilityRole="button" accessibilityLabel="Take photo" style={[styles.addBtn, styles.add]}>
+              <Icon name="camera" size={20} color={colors.navy} /><AppText variant="bodyStrong">Camera</AppText>
+            </Pressable>
+            <Pressable onPress={() => addPhoto(false)} accessibilityRole="button" accessibilityLabel="Choose photo from gallery" style={[styles.addBtn, styles.add]}>
+              <Icon name="image" size={20} color={colors.navy} /><AppText variant="bodyStrong">Gallery</AppText>
+            </Pressable>
+          </View>
+        ) : null}
       </View>
 
       <View style={{ gap: 8 }}>
@@ -129,8 +156,10 @@ const styles = StyleSheet.create({
   anchor: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  photos: { flexDirection: 'row', gap: 12 },
-  photo: { flex: 1, height: 112, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  photos: { flexDirection: 'row', gap: 10, flexWrap: 'wrap' },
+  photo: { width: '47%', height: 112, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.horizonSoft },
+  img: { width: '100%', height: '100%' },
+  addBtn: { flex: 1, minHeight: 52, borderRadius: radius.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   add: { backgroundColor: colors.horizonSoft, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.horizonDeep },
   x: { position: 'absolute', right: 8, top: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,26,44,0.7)', alignItems: 'center', justifyContent: 'center' },
   seg: { flexDirection: 'row', backgroundColor: colors.horizonSoft, borderRadius: radius.lg, padding: 4, gap: 4 },

@@ -12,14 +12,14 @@ import { useToast } from '../../components/Toast';
 import { colors, radius } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useApp } from '../../state/store';
-import { incidentLabel, incidentTypes } from '../../data/sample';
+import { incidentIcon, incidentLabel } from '../../data/categories';
 import { timeOfDay } from '../../utils/format';
 
 export default function ReportSubmittedScreen({ navigation, route }: RootProps<'ReportSubmitted'>) {
   const { state } = useApp();
   const toast = useToast();
   const report = state.reports.find((r) => r.ref === route.params?.ref) ?? state.reports[0];
-  const icon = incidentTypes.find((t) => t.id === report.type)?.icon ?? 'flag';
+  const icon = incidentIcon(report.type);
   const home = () => navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
 
   return (

@@ -4,7 +4,7 @@ import { Pool, PoolClient, types } from 'pg';
 import { AppConfig } from '../config/configuration';
 import { toHttpException } from './db-errors';
 
-export const REQUIRED_MIGRATION = '106_row_level_security.sql';
+export const REQUIRED_MIGRATION = '109_contact_invites.sql';
 /** PostGIS / pgcrypto live in the `extensions` schema on Supabase. */
 const SET_SEARCH_PATH = 'SET LOCAL search_path = public, extensions';
 types.setTypeParser(20, (v) => Number(v)); // bigint ids are far below 2^53 here

@@ -1,0 +1,7 @@
+{
+  "name": "resq-direct-sms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sends SOS texts straight from the phone's own SIM (Android only). Local Expo module.",
+  "main": "index.ts"
+}

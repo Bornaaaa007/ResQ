@@ -26,14 +26,17 @@ import { PartnersModule } from './partners/partners.module';
 import { EvidenceModule } from './evidence/evidence.module';
 import { AdminModule } from './admin/admin.module';
 import { JobsModule } from './jobs/jobs.module';
+import { AlertsModule } from './alerts/alerts.module';
+import { RoutesModule } from './routes/routes.module';
+import { AdminWebModule } from './admin-web/admin-web.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, load: [configuration], validationSchema: envSchema, validationOptions: { abortEarly: false, allowUnknown: true } }),
     ThrottlerModule.forRootAsync({ useFactory: () => [{ ttl: 60_000, limit: Number(process.env.THROTTLE_LIMIT ?? 120) }] }),
     ScheduleModule.forRoot(),
-    DatabaseModule, FirebaseModule, AuthModule, UsersModule, ContactsModule, EmergencyModule, JourneysModule, PlacesModule, ReportsModule,
-    NotificationsModule, SafetyModule, ResourcesModule, RespondersModule, PartnersModule, EvidenceModule, AdminModule, JobsModule,
+    DatabaseModule, FirebaseModule, AlertsModule, AuthModule, UsersModule, ContactsModule, EmergencyModule, JourneysModule, PlacesModule, ReportsModule,
+    NotificationsModule, SafetyModule, ResourcesModule, RespondersModule, PartnersModule, EvidenceModule, AdminModule, JobsModule, RoutesModule, AdminWebModule,
   ],
   controllers: [HealthController],
   providers: [

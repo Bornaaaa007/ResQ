@@ -11,7 +11,7 @@ import { AppModule } from './app.module';
 import { AppConfig } from './config/configuration';
 
 export function configureApp(app: import('@nestjs/common').INestApplication, cfg: AppConfig) {
-  app.setGlobalPrefix(cfg.apiPrefix, { exclude: ['s/:token'] });
+  app.setGlobalPrefix(cfg.apiPrefix, { exclude: ['s/:token', 'i/:token', 'admin-console'] });
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   app.use(helmet({ contentSecurityPolicy: false }));
   app.use((req: Request, res: Response, next: NextFunction) => { (req as any).requestId = (req.headers['x-request-id'] as string) || randomUUID(); res.setHeader('x-request-id', (req as any).requestId); next(); });

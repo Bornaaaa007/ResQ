@@ -9,6 +9,7 @@ import { AppProvider } from './src/state/store';
 import { AuthProvider } from './src/state/auth';
 import { ToastProvider } from './src/components/Toast';
 import RootNavigator from './src/navigation/RootNavigator';
+import { navRef } from './src/navigation/navRef';
 import { colors } from './src/theme';
 
 const navTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.navy, card: colors.navy, text: colors.ivory, border: colors.line, primary: colors.horizon } };
@@ -21,7 +22,7 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <AppProvider>
-            <NavigationContainer theme={navTheme}>
+            <NavigationContainer theme={navTheme} ref={navRef}>
               <RootNavigator />
             </NavigationContainer>
           </AppProvider>

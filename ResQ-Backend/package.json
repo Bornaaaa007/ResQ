@@ -22,7 +22,10 @@
     "test:e2e": "jest --selectProjects e2e --runInBand",
     "test:all": "jest --runInBand",
     "typecheck": "tsc --noEmit",
-    "doctor": "node scripts/doctor.js"
+    "doctor": "node scripts/doctor.js",
+    "osm:places": "node scripts/import-osm.js places",
+    "osm:roads": "node scripts/import-osm.js roads",
+    "osm:score": "node scripts/import-osm.js score"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",

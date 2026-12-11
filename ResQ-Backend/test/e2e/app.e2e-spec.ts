@@ -9,7 +9,7 @@ process.env.NODE_ENV = 'test';
 process.env.PUBLIC_BASE_URL = 'http://localhost:3000';
 process.env.FIREBASE_PROJECT_ID = 'resq-test'; process.env.FIREBASE_CLIENT_EMAIL = 'x@resq-test.iam.gserviceaccount.com'; process.env.FIREBASE_PRIVATE_KEY = 'unused-in-tests';
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/resq_test';
-process.env.DATABASE_SSL = 'false'; process.env.ENABLE_SCHEDULER = 'false'; process.env.THROTTLE_LIMIT = '100000';
+process.env.DATABASE_SSL = 'false'; process.env.ENABLE_SCHEDULER = 'false'; process.env.PUSH_ENABLED = 'false'; process.env.THROTTLE_LIMIT = '100000';
 
 let app: INestApplication; let fb: FakeFirebase; let http: any;
 const uidA = 'e2e_alice_' + Date.now(), uidB = 'e2e_bob_' + Date.now(), uidAdmin = 'e2e_admin_' + Date.now(), uidMod = 'e2e_mod_' + Date.now();
@@ -144,7 +144,9 @@ describe('SOS lifecycle end to end', () => {
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect((await q('SELECT 1 FROM location_share_links WHERE token_hash=$1', [token])).rowCount).toBe(0);
     const v = await http.get(`${api}/share/${token}`).expect(200);
-    expect(Object.keys(v.body.data).sort()).toEqual(['context', 'expiresAt', 'location']);
+    // contact page data: the latest point, the trail since the link was made, who shared it and whether they can acknowledge. Nothing else.
+    expect(Object.keys(v.body.data).sort()).toEqual(['acknowledged', 'canAcknowledge', 'circle', 'context', 'expiresAt', 'location', 'open', 'sharerName', 'trail']);
+    expect(v.body.data.circle).toBeNull();                      // personal link: no list of the other contacts
     expect(v.body.data.location.lat).toBeCloseTo(23.7465, 4);
     expect((await http.get(`/s/${token}`)).headers['content-type']).toMatch(/text\/html/);
     expect((await http.get(`${api}/share/${'A'.repeat(43)}`)).body.code).toBe('LINK_INVALID');
@@ -156,7 +158,8 @@ describe('SOS lifecycle end to end', () => {
   it('resolves (idempotent) and the link stops working immediately', async () => {
     expect((await http.post(`${api}/sos/${sosId}/resolve`).set(auth(A)).send({ note: 'safe' }).expect(200)).body.data.status).toBe('RESOLVED');
     expect((await http.post(`${api}/sos/${sosId}/resolve`).set(auth(A)).send({}).expect(200)).body.data.status).toBe('RESOLVED');
-    expect((await http.get(`${api}/share/${linkUrl.split('/s/')[1]}`)).status).toBe(404);
+    const after = (await http.get(`${api}/share/${linkUrl.split('/s/')[1]}`).expect(200)).body.data;   // the contact learns it ended, and nothing else
+    expect(after).toEqual({ context: 'SOS', ended: true, status: 'RESOLVED' });
     expect((await http.get(`${api}/sos/active`).set(auth(A))).body.data.sos).toBeNull();
     expect((await http.get(`${api}/sos`).set(auth(A))).body.data).toHaveLength(1);
   });
@@ -189,7 +192,7 @@ describe('incident reports', () => {
   });
   it('owner can edit while SUBMITTED; media metadata is validated', async () => {
     expect((await http.patch(`${api}/reports/${reportId}`).set(auth(A)).send({ description: 'Three lights off' }).expect(200)).body.data.description).toBe('Three lights off');
-    await http.post(`${api}/reports/${reportId}/media`).set(auth(A)).send({ storageKey: 'reports/a/1.jpg', mimeType: 'image/jpeg', sizeBytes: 1000, sha256: 'a'.repeat(64) }).expect(201);
+    await http.post(`${api}/reports/${reportId}/media`).set(auth(A)).send({ storageKey: `reports/${reportId}/1.jpg`, mimeType: 'image/jpeg', sizeBytes: 1000, sha256: 'a'.repeat(64) }).expect(201);
     expect((await http.post(`${api}/reports/${reportId}/media`).set(auth(A)).send({ storageKey: 'x/y.exe', mimeType: 'application/x-msdownload', sizeBytes: 1, sha256: 'a'.repeat(64) })).status).toBe(400);
   });
 });

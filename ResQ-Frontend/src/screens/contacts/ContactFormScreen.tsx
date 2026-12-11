@@ -13,12 +13,14 @@ import { useApp } from '../../state/store';
 import { errorText } from '../../state/store';
 import { toE164BD, formatPhone } from '../../services/mappers';
 import { Contact } from '../../types';
+import { useInvite } from '../../state/useInvite';
 
 const ROLES: Contact['role'][] = ['Primary', 'Co-responder', 'Guardian'];
 
 export default function ContactFormScreen({ navigation, route }: RootProps<'ContactForm'>) {
   const { state, actions } = useApp();
   const toast = useToast();
+  const { offer } = useInvite();
   const existing = state.contacts.find((c) => c.id === route.params?.id);
   const [name, setName] = useState(existing?.name ?? '');
   const [relation, setRelation] = useState(existing?.relation ?? '');
@@ -36,8 +38,10 @@ export default function ContactFormScreen({ navigation, route }: RootProps<'Cont
     if (Object.keys(e).length) return;
     setBusy(true);
     try {
-      await actions.saveContact({ id: existing?.id, name: name.trim(), relation: relation.trim(), phone, role });
+      const saved = await actions.saveContact({ id: existing?.id, name: name.trim(), relation: relation.trim(), phone, role });
       toast.show(existing ? 'Contact updated' : 'Contact added');
+      // a new contact, or a changed number (the server cleared the old invite): offer the free invite text
+      if (!existing || (saved.phone !== existing.phone && saved.invite !== 'accepted')) await offer(saved);
       navigation.goBack();
     } catch (err) {
       const m = errorText(err);

@@ -29,6 +29,17 @@ export const envSchema = Joi.object({
   DATABASE_SSL: Joi.boolean().default(true),
   DATABASE_SSL_CA: Joi.string().allow('').default(''),
   DB_POOL_MAX: Joi.number().integer().min(1).max(50).default(10),
+
+  // Day 2 (all free services). Every one is optional: the feature switches itself off and says so when unset.
+  PUSH_ENABLED: Joi.boolean().default(true),
+  EXPO_ACCESS_TOKEN: Joi.string().allow('').default(''),
+  SUPABASE_URL: Joi.string().uri({ scheme: ['https', 'http'] }).allow('').default(''),
+  SUPABASE_SERVICE_ROLE_KEY: Joi.string().allow('').default(''),
+  STORAGE_BUCKET: Joi.string().default('report-media'),
+  FIREBASE_WEB_API_KEY: Joi.string().allow('').default(''),
+  FIREBASE_AUTH_DOMAIN: Joi.string().allow('').default(''),
+  GEOCODER_URL: Joi.string().uri({ scheme: ['https', 'http'] }).default('https://nominatim.openstreetmap.org'),
+  GEOCODER_USER_AGENT: Joi.string().default('ResQ-student-project/1.0'),
 }).unknown(true);
 
 export interface AppConfig {
@@ -36,6 +47,10 @@ export interface AppConfig {
   swaggerEnabled: boolean; enableScheduler: boolean; throttleLimit: number; requireContactConsent: boolean;
   firebase: { projectId: string; clientEmail: string; privateKey: string; checkRevoked: boolean };
   database: { url: string; ssl: boolean; sslCa: string; poolMax: number };
+  push: { enabled: boolean; accessToken: string };
+  storage: { supabaseUrl: string; serviceRoleKey: string; bucket: string };
+  adminWeb: { apiKey: string; authDomain: string; projectId: string };
+  geocoder: { url: string; userAgent: string };
 }
 
 export const configuration = (): { app: AppConfig } => {
@@ -49,5 +64,9 @@ export const configuration = (): { app: AppConfig } => {
     firebase: { projectId: e.FIREBASE_PROJECT_ID ?? '', clientEmail: e.FIREBASE_CLIENT_EMAIL ?? '',
                 privateKey: unquote(e.FIREBASE_PRIVATE_KEY ?? '').replace(/\\n/g, '\n'), checkRevoked: (e.FIREBASE_CHECK_REVOKED ?? 'true') === 'true' },
     database: { url: e.DATABASE_URL ?? '', ssl: (e.DATABASE_SSL ?? 'true') === 'true', sslCa: (e.DATABASE_SSL_CA ?? '').replace(/\\n/g, '\n'), poolMax: Number(e.DB_POOL_MAX ?? 10) },
+    push: { enabled: (e.PUSH_ENABLED ?? 'true') === 'true', accessToken: e.EXPO_ACCESS_TOKEN ?? '' },
+    storage: { supabaseUrl: (e.SUPABASE_URL ?? '').replace(/\/+$/, ''), serviceRoleKey: e.SUPABASE_SERVICE_ROLE_KEY ?? '', bucket: e.STORAGE_BUCKET || 'report-media' },
+    adminWeb: { apiKey: e.FIREBASE_WEB_API_KEY ?? '', authDomain: e.FIREBASE_AUTH_DOMAIN || (e.FIREBASE_PROJECT_ID ? `${e.FIREBASE_PROJECT_ID}.firebaseapp.com` : ''), projectId: e.FIREBASE_PROJECT_ID ?? '' },
+    geocoder: { url: (e.GEOCODER_URL || 'https://nominatim.openstreetmap.org').replace(/\/+$/, ''), userAgent: e.GEOCODER_USER_AGENT || 'ResQ-student-project/1.0' },
   } };
 };

@@ -14,6 +14,7 @@ import { RootProps } from '../../navigation/types';
 import { useApp } from '../../state/store';
 import { requestLocationPermission } from '../../services/device';
 import { useToast } from '../../components/Toast';
+import { autoSmsSupported, requestSmsPermission, smsPermissionGranted } from '../../services/sms';
 
 const LOCATION_USES: { icon: IconName; title: string; text: string }[] = [
   { icon: 'git-branch', title: 'Safer routes', text: 'Find well-lit paths and avoid reported hazards.' },
@@ -25,7 +26,14 @@ const LOCATION_USES: { icon: IconName; title: string; text: string }[] = [
 export default function PermissionsScreen({ navigation }: RootProps<'Permissions'>) {
   const { state, dispatch } = useApp();
   const toast = useToast();
-  const { locationAccess, priorityAlerts } = state.settings;
+  const { locationAccess, priorityAlerts, autoSms } = state.settings;
+  const [smsOk, setSmsOk] = React.useState(false);
+  React.useEffect(() => { smsPermissionGranted().then(setSmsOk); }, []);
+  const askSms = async () => {
+    const ok = await requestSmsPermission(); setSmsOk(ok);
+    dispatch({ type: 'setSettings', patch: { autoSms: ok } });
+    if (!ok) toast.show('No problem: during an SOS ResQ will open your messaging app instead.');
+  };
   /** Real operating-system permission prompt; the result is what we show, never an assumption. */
   const askLocation = async () => {
     const ok = await requestLocationPermission();
@@ -93,11 +101,26 @@ export default function PermissionsScreen({ navigation }: RootProps<'Permissions
           onPress={() => dispatch({ type: 'setSettings', patch: { priorityAlerts: !priorityAlerts } })} />
       </Card>
 
+      {autoSmsSupported() ? (
+        <Card edge={colors.bordeaux} style={{ gap: 14 }}>
+          <View style={styles.row}>
+            <IconBadge name="message-square" tone="bordeaux" size={52} round />
+            <View style={{ flex: 1 }}>
+              <AppText variant="label" tone="accent">Recommended</AppText>
+              <AppText variant="h2">Automatic SOS texts</AppText>
+            </View>
+            <Chip label={smsOk && autoSms ? 'On' : 'Off'} tone={smsOk && autoSms ? 'safe' : 'ivory'} dot />
+          </View>
+          <AppText variant="small">During an SOS, ResQ texts your trusted circle your live location from your own SIM, without you tapping Send, even if your phone is in your pocket. Normal SMS rates apply. ResQ never texts anyone at any other time.</AppText>
+          <Button label={smsOk && autoSms ? 'Automatic texts allowed' : 'Allow automatic texts'} variant={smsOk && autoSms ? 'outline' : 'secondary'} icon={smsOk && autoSms ? 'check' : 'message-square'} onPress={askSms} />
+        </Card>
+      ) : null}
+
       <Card tone="navy" style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <IconBadge name="lock" tone="bordeaux" />
         <View style={{ flex: 1 }}>
           <AppText variant="h3">Shared only when you choose</AppText>
-          <AppText variant="small" tone="muted">Your location is used when you start a journey or send an SOS, not in the background.</AppText>
+          <AppText variant="small" tone="muted">Your location is used during an SOS, a journey, or protection mode (if you turn it on), and never otherwise.</AppText>
         </View>
       </Card>
     </Screen>

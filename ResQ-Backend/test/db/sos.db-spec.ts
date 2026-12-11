@@ -95,7 +95,9 @@ describe('location pings & share links', () => {
     await asUser(u, (c) => c.query('SELECT fn_record_pings($1,null,$2::jsonb)', [r.sos.sosId, JSON.stringify([{ lat: 23.7, lng: 90.3, accuracyM: 4 }])]));
     const view = (await q('SELECT fn_view_share_link($1) v', [hash])).rows[0].v;
     expect(view.context).toBe('SOS'); expect(view.location.lat).toBeCloseTo(23.7, 4);
-    expect(Object.keys(view).sort()).toEqual(['context', 'expiresAt', 'location']);          // nothing about the user
+    // what the contact page needs and nothing more; an ANONYMOUS-mode user's name is never shown
+    expect(Object.keys(view).sort()).toEqual(['acknowledged', 'canAcknowledge', 'circle', 'context', 'expiresAt', 'location', 'open', 'sharerName', 'trail']);
+    expect(view.sharerName).toBeNull(); expect(view.circle).toBeNull();
     expect((await q('SELECT fn_view_share_link($1) v', [createHash('sha256').update('wrong').digest('hex')])).rows[0].v).toBeNull();
     await asUser(u, (c) => c.query('SELECT fn_revoke_share_link($1)', [link.linkId]));
     expect((await q('SELECT fn_view_share_link($1) v', [hash])).rows[0].v).toBeNull();

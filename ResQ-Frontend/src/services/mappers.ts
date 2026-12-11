@@ -1,4 +1,4 @@
-import { CommunityAlert, Contact, HelpZone, IncidentTypeId, Journey, Report, Settings, SosState, Urgency, UserProfile, ZoneKind } from '../types';
+import { CommunityAlert, Contact, HelpZone, IncidentTypeId, Journey, Report, RouteOption, Settings, SosState, Urgency, UserProfile, ZoneKind } from '../types';
 
 /* ---------- phone numbers (Bangladesh) ---------- */
 /** "01712-345678", "+880 1712 345678", "8801712345678", "1712345678" -> "+8801712345678"; null when not a valid mobile. */
@@ -15,13 +15,9 @@ export function toE164BD(input: string): string | null {
 export const formatPhone = (e164: string) => (/^\+8801\d{9}$/.test(e164) ? `+880 ${e164.slice(4, 8)}-${e164.slice(8)}` : e164);
 
 /* ---------- reports ---------- */
-const INCIDENT_TO_CODE: Record<IncidentTypeId, string> = {
-  harassment: 'HARASSMENT', suspicious: 'SUSPICIOUS_ACTIVITY', unsafe: 'UNSAFE_AREA', accident: 'ACCIDENT', theft: 'THEFT', road: 'ROAD_HAZARD', other: 'OTHER',
-};
-export const incidentToCode = (t: IncidentTypeId) => INCIDENT_TO_CODE[t];
-export const codeToIncident = (c: string): IncidentTypeId =>
-  (Object.entries(INCIDENT_TO_CODE).find(([, v]) => v === c)?.[0] as IncidentTypeId) ??
-  ({ POOR_LIGHTING: 'unsafe', ISOLATED_AREA: 'unsafe', UNSAFE_ROAD: 'road', THREAT: 'harassment', STALKING: 'harassment', CYBER_HARASSMENT: 'other' } as Record<string, IncidentTypeId>)[c] ?? 'other';
+/** Categories are server codes now (GET /reports/categories); these stay as identity helpers. */
+export const incidentToCode = (t: IncidentTypeId) => String(t).toUpperCase();
+export const codeToIncident = (c: string): IncidentTypeId => String(c).toUpperCase();
 export const urgencyToSeverity = (u: Urgency) => ({ Low: 2, Moderate: 3, High: 5 }[u]);
 export const severityToUrgency = (s: number): Urgency => (s <= 2 ? 'Low' : s >= 5 ? 'High' : 'Moderate');
 export function occurredAt(option: string, now = Date.now()): string {
@@ -35,11 +31,13 @@ export const fromApiReport = (r: any): Report => ({
 });
 
 /* ---------- contacts, settings, profile ---------- */
-export const fromApiContact = (c: any): Contact => ({ id: c.id, name: c.name, relation: c.relation, phone: c.phone, role: c.role, verified: !!c.verified, priority: c.priority });
+export const fromApiContact = (c: any): Contact => ({ id: c.id, name: c.name, relation: c.relation, phone: c.phone, role: c.role, verified: !!c.verified, priority: c.priority,
+  invite: inviteFromApi(c.invite), inviteExpiresAt: c.inviteExpiresAt ?? null });
+const inviteFromApi = (v: any): Contact['invite'] => (v === 'SENT' ? 'sent' : v === 'EXPIRED' ? 'expired' : v === 'ACCEPTED' ? 'accepted' : 'none');
 export const toApiContact = (c: Pick<Contact, 'name' | 'relation' | 'phone' | 'role'>) => ({ name: c.name.trim(), relation: c.relation.trim(), phone: toE164BD(c.phone) ?? c.phone.trim(), role: c.role });
 
-export const fromApiSettings = (s: any, locationAccess: boolean): Settings => ({
-  shakeToSos: s.shakeEnabled, discreetMode: s.discreetMode, shareLocationOnJourney: s.shareLocationOnJourney, priorityAlerts: s.notifyPush, locationAccess,
+export const fromApiSettings = (s: any, locationAccess: boolean, local: { autoSms: boolean; protectionMode: boolean } = { autoSms: false, protectionMode: false }): Settings => ({
+  shakeToSos: s.shakeEnabled, discreetMode: s.discreetMode, shareLocationOnJourney: s.shareLocationOnJourney, priorityAlerts: s.notifyPush, locationAccess, ...local,
 });
 export const toApiSettings = (p: Partial<Settings>) => {
   const o: Record<string, boolean> = {};
@@ -51,24 +49,52 @@ export const toApiSettings = (p: Partial<Settings>) => {
 };
 export const fromApiProfile = (p: any): UserProfile => ({
   name: p.fullName, phone: p.phone ?? '', phoneVerified: !!p.phoneVerified, email: p.email ?? '',
+  phoneVerifiedVia: p.phoneVerifiedVia === 'INVITE_SMS' ? 'invite' : p.phoneVerifiedVia === 'FIREBASE' ? 'firebase' : null,
   identityMode: p.identityMode === 'FIRST_NAME' ? 'firstName' : 'anonymous', anonymousId: p.anonymousLabel ?? 'Commuter',
 });
 
 /* ---------- SOS ---------- */
 export const fromApiSos = (s: any): SosState => ({
-  status: s.status === 'ACTIVE' || s.status === 'COUNTDOWN' ? 'active' : 'resolved', id: s.sosId, ref: s.referenceNo, clientEventId: s.clientEventId,
-  startedAt: new Date(s.triggeredAt).getTime(), endedAt: s.resolvedAt || s.cancelledAt ? new Date(s.resolvedAt ?? s.cancelledAt).getTime() : undefined,
-  accuracyM: s.startAccuracyM ?? undefined, batteryPct: s.batteryPct ?? undefined, queued: false,
-  notifications: (s.notifications ?? []).map((n: any) => ({ id: n.notificationId, contactId: n.contactId, contactName: n.contactName, level: n.level, channel: n.channel, deliveryStatus: n.deliveryStatus, responseStatus: n.responseStatus })),
+  status: s.status === 'ACTIVE' ? 'active' : s.status === 'COUNTDOWN' ? 'countdown' : 'resolved', id: s.sosId, ref: s.referenceNo, clientEventId: s.clientEventId,
+  trigger: s.trigger, startedAt: new Date(s.triggeredAt).getTime(), endedAt: s.resolvedAt || s.cancelledAt ? new Date(s.resolvedAt ?? s.cancelledAt).getTime() : undefined,
+  countdownEndsAt: s.status === 'COUNTDOWN' ? new Date(s.triggeredAt).getTime() + 10_000 : undefined,
+  accuracyM: s.startAccuracyM ?? undefined, batteryPct: s.batteryPct ?? undefined, queued: false, startLocation: s.startLocation ?? null, wellbeing: s.wellbeing ?? null,
+  notifications: (s.notifications ?? []).map((n: any) => ({ id: n.notificationId, contactId: n.contactId, contactName: n.contactName, level: n.level, channel: n.channel,
+    deliveryStatus: n.deliveryStatus, responseStatus: n.responseStatus, providerRef: n.providerRef ?? null, respondedAt: n.respondedAt ?? null })),
 });
+/** Who is coming: contacts that tapped "I'm on my way" on the live-location page. */
+export const helpersOnTheWay = (s: SosState) => (s.notifications ?? []).filter((n) => n.level === 1 && n.responseStatus === 'ACKNOWLEDGED');
 /** Honest wording: the app only claims what the server recorded. */
 export const deliveryLabel = (d: string) => ({ QUEUED: 'Alert queued', SENT: 'Alert sent', DELIVERED: 'Alert delivered', FAILED: 'Delivery failed' } as Record<string, string>)[d] ?? d;
+/** Per-contact line on the SOS screen: says exactly which channel reached them, never more. */
+export function contactAlertLabel(n?: { deliveryStatus: string; channel: string; providerRef?: string | null; responseStatus?: string } | null, local?: 'auto' | 'composer' | 'failed') {
+  if (!n) return local === 'auto' ? 'Text sent automatically from your phone' : 'Not alerted yet';
+  if (n.responseStatus === 'ACKNOWLEDGED') return 'On the way';
+  if (local === 'auto') return 'Text sent automatically from your phone';
+  if (n.deliveryStatus === 'SENT') return n.channel === 'PUSH' ? 'Alert sent to their ResQ app' : n.providerRef === 'device-sms' ? 'Text sent from your phone' : 'Alert sent';
+  if (local === 'failed') return 'Text failed · call them';
+  if (n.deliveryStatus === 'FAILED') return 'App alert failed · text them';
+  return 'Waiting for your text message';
+}
 
 /* ---------- journeys ---------- */
 export const fromApiJourney = (j: any): Journey => ({
   status: 'active', id: j.id, destination: j.destination, routeId: j.routePref === 'FASTEST' ? 'fast' : 'lit',
   startedAt: new Date(j.startedAt).getTime(), checkInDueAt: new Date(j.checkInDueAt).getTime(), serverStatus: j.status,
+  routeOptionId: j.routeOptionId ?? null, destinationLocation: j.destinationLocation ?? null,
 });
+
+/* ---------- routes ---------- */
+export const fromApiRoute = (r: any): RouteOption => ({
+  id: r.id ?? null, kind: r.kind, distanceM: r.distanceM, durationS: r.durationS, avgScore: r.avgScore ?? null, minScore: r.minScore ?? null,
+  coverage: r.coverage ?? 0, level: r.level, unlitStretches: r.unlitStretches ?? 0, coords: r.coords ?? [], notes: r.notes ?? [],
+});
+export const routeMinutes = (r: Pick<RouteOption, 'durationS'>) => Math.max(1, Math.round(r.durationS / 60));
+export const routeKm = (r: Pick<RouteOption, 'distanceM'>) => Math.round(r.distanceM / 100) / 10;
+export const scoreLabel = (r: Pick<RouteOption, 'level' | 'avgScore'>) =>
+  r.level === 'limited_data' ? 'Limited safety data' : `Safety score ${Math.round(r.avgScore ?? 0)}/100`;
+/** When the road map is not imported for an area: straight-line distance x 1.3 at walking pace, clearly labelled as an estimate. */
+export const estimateWalkMinutes = (aLat: number, aLng: number, bLat: number, bLng: number) => Math.max(1, Math.round((haversineM(aLat, aLng, bLat, bLng) * 1.3) / 80));
 
 /* ---------- help zones ---------- */
 const kindOf = (code: string): ZoneKind => (code === 'POLICE' ? 'police' : code === 'HOSPITAL' ? 'hospital' : 'safe');

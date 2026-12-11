@@ -40,9 +40,12 @@ export default function OtpScreen({ navigation }: RootProps<'Otp'>) {
   };
   useEffect(() => { send(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** In onboarding the next step is the profile; opened later from Profile, it just goes back. */
+  const inApp = auth.status === 'ready';
+  const next = () => (inApp ? navigation.goBack() : navigation.navigate('ProfileSetup'));
   const verify = async () => {
     setBusy(true);
-    try { await auth.confirmPhoneCode(code); setError(''); navigation.navigate('ProfileSetup'); }
+    try { await auth.confirmPhoneCode(code); setError(''); toast.show('Phone number verified'); next(); }
     catch (e: any) { setError(e.message); }
     finally { setBusy(false); }
   };
@@ -50,15 +53,15 @@ export default function OtpScreen({ navigation }: RootProps<'Otp'>) {
   return (
     <Screen
       variant="ivory"
-      header={<FlowHeader title="Verify phone" step="Step 2 of 4" />}
+      header={<FlowHeader title="Verify phone" step={inApp ? undefined : 'Step 2 of 4'} />}
       footer={
         <>
           <Button label="Verify & continue" iconRight="arrow-right" loading={busy} disabled={code.length < 6 || !sent} onPress={verify} />
-          <Button label="Verify later" variant="ghost" onPress={() => navigation.navigate('ProfileSetup')} />
+          <Button label="Verify later" variant="ghost" onPress={next} />
         </>
       }
     >
-      <StepBar total={4} current={2} />
+      {inApp ? null : <StepBar total={4} current={2} />}
       <IconBadge name="smartphone" tone="navy" size={60} />
       <View style={{ gap: 6 }}>
         <AppText variant="h1">Verify your phone number</AppText>
@@ -100,7 +103,7 @@ export default function OtpScreen({ navigation }: RootProps<'Otp'>) {
         <IconBadge name="shield" tone="navy" size={42} />
         <View style={{ flex: 1 }}>
           <AppText variant="h3">Why verify?</AppText>
-          <AppText variant="small" tone="muted">A confirmed number lets your trusted circle recognise alerts that come from you.</AppText>
+          <AppText variant="small" tone="muted">You can use ResQ without it: SOS, texts to your circle, journeys and reports all work. A verified number means that when someone adds you to their circle, their alerts also reach your ResQ app as a notification.</AppText>
         </View>
       </Card>
     </Screen>

@@ -13,6 +13,8 @@ import { RootProps } from '../../navigation/types';
 import { useApp, errorText } from '../../state/store';
 import { useAuth } from '../../state/auth';
 import { useToast } from '../../components/Toast';
+import { useShake } from '../../services/useShake';
+import { thresholdFor } from '../../services/shake';
 
 export default function MotionTestScreen({ navigation }: RootProps<'MotionTest'>) {
   const { state } = useApp();
@@ -22,15 +24,17 @@ export default function MotionTestScreen({ navigation }: RootProps<'MotionTest'>
   const [running, setRunning] = useState(false);
   const wobble = useRef(new Animated.Value(0)).current;
 
+  // Real accelerometer, same detector and threshold as the live Shake to SOS. Practice only: nothing is sent.
+  useShake(running, () => setHits(3), { threshold: thresholdFor(3), cooldownMs: 500 }, (p) => setHits((h) => Math.max(h, Math.min(3, p))));
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => setHits((h) => Math.min(3, h + 1)), 850);
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(wobble, { toValue: 1, duration: 110, easing: Easing.linear, useNativeDriver: true }),
       Animated.timing(wobble, { toValue: -1, duration: 110, easing: Easing.linear, useNativeDriver: true }),
     ]));
     loop.start();
-    return () => { clearInterval(id); loop.stop(); wobble.setValue(0); };
+    const giveUp = setTimeout(() => setRunning(false), 20000);
+    return () => { loop.stop(); clearTimeout(giveUp); wobble.setValue(0); };
   }, [running, wobble]);
 
   useEffect(() => {
@@ -67,7 +71,7 @@ export default function MotionTestScreen({ navigation }: RootProps<'MotionTest'>
           <Animated.View style={[styles.phone, { transform: [{ rotate }] }]}>
             <View style={styles.screen}>
               <Icon name={done ? 'check' : 'radio'} size={26} color={done ? colors.safeDeep : colors.bordeaux} />
-              <AppText variant="label" tone="accent" style={{ fontSize: 10 }}>{done ? 'SOS ready' : running ? 'Shaking…' : 'Standing by'}</AppText>
+              <AppText variant="label" tone="accent" style={{ fontSize: 10 }}>{done ? 'SOS ready' : running ? 'Shake now…' : 'Standing by'}</AppText>
             </View>
           </Animated.View>
         </View>
@@ -92,7 +96,7 @@ export default function MotionTestScreen({ navigation }: RootProps<'MotionTest'>
         )}
         <View style={styles.note}>
           <Icon name="info" size={16} color={colors.inkMuted} />
-          <AppText variant="small" tone="muted" style={{ flex: 1 }}>This is a practice run. No one in your circle is alerted.</AppText>
+          <AppText variant="small" tone="muted" style={{ flex: 1 }}>This is a practice run. No one in your circle is alerted. Shake to SOS works while ResQ is open on screen.</AppText>
         </View>
       </Card>
 

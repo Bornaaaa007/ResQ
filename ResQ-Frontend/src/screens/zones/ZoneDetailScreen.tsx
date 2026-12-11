@@ -8,7 +8,8 @@ import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Icon } from '../../components/Icon';
 import { IconBadge } from '../../components/IconBadge';
-import { MapCanvas } from '../../components/MapCanvas';
+import { LiveMap, MapMarker } from '../../components/LiveMap';
+import { routeMinutes } from '../../services/mappers';
 import { FacilityArt } from '../../components/FacilityArt';
 import { CallSheet } from '../../components/CallSheet';
 import { useToast } from '../../components/Toast';
@@ -25,8 +26,17 @@ export default function ZoneDetailScreen({ route, navigation }: RootProps<'ZoneD
   const toast = useToast();
   const [fetched, setFetched] = useState<import('../../types').HelpZone | null>(null);
   const [call, setCall] = useState(false);
-  const [navigating, setNavigating] = useState(false);
+  const [line, setLine] = useState<{ coords: [number, number][]; mins: number } | null>(null);
   const zone = state.zones.find((z) => z.id === route.params.id) ?? fetched;
+  const center = state.zonesCenter;
+
+  // Real walking route on the imported OpenStreetMap road graph (safer option). Without road data, only the two points are shown.
+  React.useEffect(() => {
+    if (!zone || zone.lat == null || zone.lng == null || !center) return;
+    api.routes(center, { lat: zone.lat, lng: zone.lng })
+      .then((r) => { const best = r.routes.find((x) => x.kind === 'SAFER') ?? r.routes[0]; if (best) setLine({ coords: best.coords, mins: routeMinutes(best) }); })
+      .catch(() => undefined);
+  }, [zone?.id, center?.lat, center?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
   React.useEffect(() => {
     if (zone || !state.zonesCenter) return;
@@ -41,7 +51,10 @@ export default function ZoneDetailScreen({ route, navigation }: RootProps<'ZoneD
     catch { toast.show('Could not open a maps app.'); }
   };
 
-  const route_ = [{ x: 46, y: 52 }, { x: 44, y: 44 }, { x: (46 + zone.x) / 2, y: (52 + zone.y) / 2 - 4 }, { x: zone.x, y: zone.y }];
+  const markers: MapMarker[] = [
+    ...(center ? [{ id: 'you', lat: center.lat, lng: center.lng, kind: 'you' as const }] : []),
+    ...(zone.lat != null && zone.lng != null ? [{ id: zone.id, lat: zone.lat, lng: zone.lng, kind: zone.kind, label: zone.name }] : []),
+  ];
 
   return (
     <Screen
@@ -57,14 +70,13 @@ export default function ZoneDetailScreen({ route, navigation }: RootProps<'ZoneD
         </>
       }
     >
-      <MapCanvas height={200} route={route_} routeColor={navigating ? colors.sos : colors.bordeaux}
-        pins={[{ id: 'you', x: 46, y: 52, kind: 'you' }, { id: zone.id, x: zone.x, y: zone.y, kind: zone.kind }]}>
+      <LiveMap height={220} markers={markers} lines={line ? [{ id: 'r', coords: line.coords, color: colors.bordeaux }] : []}>
         <View style={styles.eta}>
-          <View style={styles.etaItem}><Icon name="user" size={16} color={colors.navy} /><AppText variant="bodyStrong" style={{ fontSize: 13 }}>{zone.walkMins} min walk</AppText></View>
+          <View style={styles.etaItem}><Icon name="user" size={16} color={colors.navy} /><AppText variant="bodyStrong" style={{ fontSize: 13 }}>{line ? line.mins : zone.walkMins} min walk</AppText></View>
           <View style={styles.sep} />
           <View style={styles.etaItem}><Icon name="navigation-2" size={16} color={colors.navy} /><AppText variant="bodyStrong" style={{ fontSize: 13 }}>{zone.driveMins} min drive</AppText></View>
         </View>
-      </MapCanvas>
+      </LiveMap>
 
       <Card tone="horizon" style={{ gap: 8 }}>
         <Chip label={zone.label} tone="navy" />

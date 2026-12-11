@@ -36,7 +36,7 @@ export default function HomeScreen() {
   const zones = state.zones;
   const run = (fn: () => Promise<unknown>) => fn().catch((e) => toast.show(errorText(e)));
 
-  const trigger = async () => { await run(async () => { await actions.startSos('BUTTON'); nav.navigate('ActiveSOS'); }); };
+  const trigger = async () => { await run(async () => { await actions.beginSos('BUTTON'); nav.navigate('ActiveSOS'); }); };
 
   const quick: { icon: IconName; tone: BadgeTone; title: string; text: string; go: () => void }[] = [
     { icon: 'flag', tone: 'bordeaux', title: 'Report', text: 'Flag a hazard', go: () => nav.navigate('ReportType') },
@@ -52,12 +52,12 @@ export default function HomeScreen() {
         <AppText variant="h1">Stay safe out there</AppText>
       </View>
 
-      {sos.status === 'active' ? (
+      {(sos.status === 'active' || sos.status === 'countdown') ? (
         <Card tone="sos" style={styles.row}>
           <IconBadge name="radio" tone="navy" />
           <View style={{ flex: 1 }}>
-            <AppText variant="h3" tone="onColor">SOS is active</AppText>
-            <AppText variant="small" tone="onColor">Your alert is recorded.</AppText>
+            <AppText variant="h3" tone="onColor">{sos.status === 'countdown' ? 'SOS starting…' : 'SOS is active'}</AppText>
+            <AppText variant="small" tone="onColor">{sos.status === 'countdown' ? 'Open to cancel or send now.' : 'Your alert is recorded.'}</AppText>
           </View>
           <Button label="Open" variant="primary" onPress={() => nav.navigate('ActiveSOS')} />
         </Card>

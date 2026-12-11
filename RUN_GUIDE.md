@@ -1,4 +1,4 @@
-# ResQ: how to run it (Day 1)
+# ResQ: how to run it (Day 1 + Day 2)
 
 Goal of Day 1: **sign up, add a contact and trigger an SOS on your own Android phone, against a real Firebase project and a real Supabase database, and see the rows appear.**
 
@@ -209,3 +209,184 @@ Safety: `config.enableDeviceDialer` in `src/theme/index.ts` is `false`, so no bu
 **Added:** `scripts/doctor.js` in both projects, `Dockerfile`, `.dockerignore`, `render.yaml`, `eas.json`, `npm run db:setup / doctor / eas:dev / eas:preview`, this guide.
 
 **Not verified (no internet, npm registry, Postgres, Docker or device in the environment that prepared this zip):** `npm ci`, the TypeScript build and the 140 + 52 existing tests after my edits, the Docker image, any EAS build, and everything that talks to the real Firebase and Supabase. Run `npm ci && npm run typecheck && npm test` in `ResQ-Backend` and `npm run typecheck && npm test` in `ResQ-Frontend` first; they take about a minute and tell you at once whether my edits compile.
+
+
+---
+
+# Day 2: the finishing work (all free)
+
+Everything below uses free services only. Nothing needs Firebase Blaze, Twilio or a credit card.
+
+## Part 7: What Day 2 adds
+
+| Area | What it does | Free service used |
+|---|---|---|
+| SOS countdown | Hold 3 s, then a 10 s "Cancel / Send now" screen. Shake to SOS starts the same countdown; if the phone is in a pocket and nobody cancels, the **server** activates it after 15 s (fail-safe). | none |
+| Alerting the circle | (1) Contacts who also use ResQ with the same verified phone number get a **push alert** with their own live link. (2) The app then opens **your phone's SMS app** with one live link for the whole circle already filled in; you tap Send. | Expo push + FCM (free), your own SIM |
+| Live page for contacts | Map with your trail (Leaflet + OpenStreetMap), "I'm on my way" button, call 999, "alert ended" state. You see "On the way" next to their name. | OpenStreetMap tiles |
+| After the SOS | "I'm safe" / "I need help" check-in saved on the SOS, trail map, one-tap "I'm safe" text. | none |
+| Real maps | Help zones, report pin, SOS map, journey map. | OpenStreetMap |
+| Safer route | Search a place, get **Fastest** and **Safer** walking routes scored from street lighting, help zones nearby and verified reports. Falls back to a labelled straight-line estimate where roads are not imported. | OpenStreetMap data, Nominatim search |
+| Journeys | Share a private live link per guardian by SMS. A missed check-in first pushes "Are you safe?" to you, then raises an SOS that pushes your circle members who use ResQ. | Expo push |
+| Reports | Categories come from the server; up to 4 photos (camera or gallery). | Supabase Storage free tier |
+| Admin console | `<backend URL>/admin-console`: moderate reports (with photos), add/edit help zones on a map, change safety-score weights, feature flags, stats, audit log. | Firebase Auth (Spark) |
+
+## Part 8: One-time setup
+
+### 8.1 Database
+Two new migrations (`107_alert_delivery.sql`, `108_admin_tools.sql`). Run `npm run db:setup` in `ResQ-Backend` (it only applies what is new).
+
+### 8.2 Help zones and roads from OpenStreetMap (needed for the Safer route)
+Run from your computer (the Overpass API is free; please don't run it in a loop):
+```
+cd ResQ-Backend
+npm run osm:places                  # police, hospitals, fire stations, pharmacies... (default area: central Dhaka)
+npm run osm:roads                   # walkable streets, split at junctions
+npm run osm:score                   # safety score per street and time band
+# another area: add  -- --bbox south,west,north,east   e.g.  -- --bbox 23.70,90.35,23.80,90.45
+# test without writing:  -- --dry-run
+```
+Police, hospitals and fire stations are imported as VERIFIED; pharmacies and clinics as UNVERIFIED (check them in the admin console). Re-running updates places instead of duplicating them. Keep the area to a few km; the free Overpass server limits large queries.
+
+### 8.3 Push notifications (free)
+1. `cd ResQ-Frontend && npx eas init` (creates the free EAS project id and writes it into `app.json`).
+2. Firebase console > Project settings > Service accounts > Generate new private key (**a different file from the backend key is fine; keep it private, do not commit it**).
+3. `npx eas credentials` > Android > your build profile > Google Service Account > *Manage your FCM V1 key* > upload that JSON.
+4. Build a new development build (`npm run eas:dev`). Push needs a real phone, not an emulator.
+5. Backend: nothing to set. `PUSH_ENABLED=true` is the default.
+
+### 8.4 Report photos (free)
+Supabase > Storage > New bucket `report-media`, **Private**. Then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the backend (Render > Environment). Without them, reports still work and the app says the photo could not be uploaded.
+
+### 8.5 Admin console
+1. Firebase console > Project settings > General > copy the **Web API key** into `FIREBASE_WEB_API_KEY` on the backend. (If the project has no web app yet: Add app > Web, no hosting needed.)
+2. Firebase > Authentication > Settings > Authorized domains > add your backend domain (e.g. `resq-api.onrender.com`).
+3. Give yourself the role: `npm run admin:grant -- <your-firebase-uid> ADMIN` (uid: Firebase > Authentication > Users).
+4. Open `https://<backend>/admin-console` and sign in with Google or email.
+
+### 8.6 Phone OTP without paying
+Firebase Spark allows only a small number of real SMS codes per day. For demos and testing, add **test phone numbers** (Firebase > Authentication > Sign-in method > Phone > Phone numbers for testing), e.g. `+8801700000001` with code `123456`. They never send an SMS and cost nothing.
+
+## Part 9: Day 2 checklist (on a phone)
+1. Hold SOS 3 s: the 10 s countdown appears. Cancel: nothing is sent. Hold again and let it run out: the alert starts and the SMS app opens with your contacts and a link. Send it.
+2. Open the link on another phone: map with your position, tap "I'm on my way" and pick a name. Your SOS screen shows "Help is on the way" within ~10 s.
+3. Turn Shake to SOS on in Profile, keep ResQ open, shake firmly 3 times: countdown starts.
+4. End the SOS: check-in screen, trail map, "Text I'm safe".
+5. Travel tab: search a place in the imported area, two route cards and lines on the map. Start, then tap "Text link" next to a guardian.
+6. Report an incident with a dropped pin and a photo; approve it in the admin console; it appears in community alerts.
+7. With a second ResQ account whose verified phone matches a trusted contact's number: that phone gets a push alert for the SOS.
+
+## Part 10: What is NOT done, and why
+
+| Not done | Why | Free workaround in place |
+|---|---|---|
+| Automatic SMS from the server to contacts who don't have ResQ | Needs a paid SMS gateway (Twilio etc.) or Firebase Blaze. | Your phone's SMS app opens pre-filled; you tap Send. Contacts with ResQ get push automatically. |
+| SMS invitation / consent for new contacts | Same reason (paid SMS). | Contacts are added directly; links work without invitations (`REQUIRE_CONTACT_CONSENT_FOR_LINKS=false`). |
+| Unlimited real phone OTP | Spark daily SMS limit; more needs Blaze. | Firebase test phone numbers, Google sign-in. |
+| Shake to SOS while the app is closed or the screen is off | Needs a custom Android foreground service (native code), and iOS doesn't allow it at all. | Works while ResQ is open on screen; the server fail-safe still activates an unattended shake countdown. |
+| Live location while the app is in the background | Same: needs background location (native service + store review). | Location is sent while the SOS screen is open; the last position stays on the live page. |
+| Missed check-in reaching contacts without ResQ | The SOS raised by a missed check-in happens on the server while your phone may be idle, so no SMS app can open; server SMS is paid. | Contacts with ResQ get push; you get "Are you safe?" first. |
+| Calling emergency services automatically | Not possible from an app; would also need a paid voice API. | One-tap "Call 999" on the SOS screen and the live page. |
+| Turn-by-turn navigation | Would need a paid routing/navigation SDK. | Route shown on the map; "Navigate" opens the phone's maps app. |
+| Safety scores everywhere | Only where roads are imported (Part 8.2), and scores depend on imported lighting data and verified reports. | Routes are labelled "Limited safety data" or fall back to a labelled estimate. |
+| Production hosting, store release, iOS build | Paid Apple developer account; Render free tier sleeps after 15 min idle (first request takes ~30 s). | Android EAS builds are free; keep Render free. |
+
+---
+
+# Day 3: free replacements for the paid parts
+
+Everything in Day 3 is free. It needs **one new development build** (`npm run eas:dev`), because it adds native code (two small local modules in `ResQ-Frontend/modules/` and `expo-task-manager`).
+
+## Part 11: What Day 3 adds
+
+| Feature | How it works | Where |
+|---|---|---|
+| **Automatic SOS texts** (Android) | When an SOS goes out, ResQ texts every trusted contact the live-location link **from the phone's own SIM**, without opening the messaging app. Android reports per number whether each text was sent. The circle screen says "Text sent automatically from your phone" or "Text failed · call them". If automatic sending is off or not allowed, ResQ opens the messaging app as before. Normal SMS rates of the user's plan apply; nothing for the project. | `modules/resq-direct-sms`, `src/services/sms.ts`, `src/services/sosTexts.ts` |
+| **Texts go out once** | One stored record per SOS: the SOS screen and the background task can never both send the automatic text. "Text my circle again" still works by hand. Failed automatic tries are retried at most 3 times. | `src/services/sosTexts.ts`, `src/services/protectionLogic.ts` |
+| **Protection mode** (Android) | A foreground service ("ResQ is protecting you") keeps location and **shake-to-SOS working with the phone in a pocket and the screen off**. It runs automatically during an SOS and during a journey, and all the time if the user turns on *Profile > On this phone > Protection mode*. During an SOS it keeps sending location pings even when the app is in the background. | `modules/resq-shake`, `src/services/protection.ts` |
+| **Shake in the pocket** | 3 firm shakes start the SOS countdown on the server and show a "SOS in 10 s. Tap to cancel" notification. If nobody cancels, the server's fail-safe makes it active and the phone texts the circle automatically. | `src/services/protection.ts` |
+| **Missed journey check-in** | When the server escalates an overdue journey (it raises a JOURNEY_TIMEOUT SOS), the phone notices within about 30 s and texts the circle once, automatically, also from the background. The app opens the SOS screen. | `src/state/store.tsx`, `src/services/protection.ts` |
+| **Free contact verification by invite text** | After adding a contact, ResQ offers "Invite <name> to ResQ": it texts them a link **from your own phone** (normal SMS, nothing for the project). When they open it and tap *Accept* in ResQ, their number counts as verified (it received the text) and your SOS alerts also reach their ResQ app by push. The circle shows *Not invited*, *Invite sent*, *Invite expired* or *On ResQ ✓*, with an Invite / Resend button. You get a "<Name> joined your circle" notification. | `database/migrations/109_contact_invites.sql`, `src/contacts/*`, app `src/state/useInvite.ts`, `src/screens/contacts/AcceptInviteScreen.tsx` |
+| **Sign in without paid SMS** | Email + password sign-up, sign-in and password reset (Firebase Spark, free) and Google sign-in. Phone verification is optional: "Verify later" on the code screen, and *Profile > Phone not verified > Verify* any time. SOS, contacts, journeys and reports all work without a verified phone. | `src/screens/auth/OtpScreen.tsx`, `ProfileScreen.tsx` |
+
+Settings that only exist on the phone (*Send SOS texts automatically*, *Protection mode*) are stored on the phone, not on the server.
+
+**Battery:** some phones (Xiaomi, Oppo, Vivo, Samsung with strict battery saving) may still stop background apps. *Profile > Battery optimisation > Open* lets the user set ResQ to "Don't optimise". This is best effort and the app says so.
+
+## Part 12: Day 3 setup
+
+### 12.1 Build once
+```
+cd ResQ-Frontend
+npm install
+npm run eas:dev
+```
+Install the new build on the phone, then `npm start` as before.
+
+### 12.2 Permissions the new build asks for
+- **SMS** (Android): on the Permissions setup screen ("Allow automatic texts") or in *Profile > Send SOS texts automatically*.
+- **Location**: as before. Protection mode does **not** need "Allow all the time": the service is always started while the app is open, which Android allows with normal location access. `ACCESS_BACKGROUND_LOCATION` is explicitly removed from the app.
+- **Notifications**: needed to see the "ResQ is protecting you" and "SOS in 10 s" notifications.
+
+### 12.3 Push notifications to family members' ResQ apps (free)
+A contact receives a push notification only if they have ResQ installed, are signed in, and **verified the same phone number** you saved for them. Everyone else still gets the automatic text.
+
+**Verification is now free through invites** (no Firebase SMS codes needed): add the contact, tap *Invite*, and ResQ texts them a link from your phone. They open it, sign in or create an account, and tap *Accept invite*. That marks their number as verified (Profile shows "verified (via invite)") and from then on your SOS reaches their app too.
+- The link in the text is `<PUBLIC_BASE_URL>/i/<code>`. It opens a small page with an **Open in ResQ** button and the code. If the link cannot be opened (for example the backend only runs on your PC), they can copy the whole text and paste it in *Profile > I have an invite code*: the app finds the code in it.
+- `PUBLIC_BASE_URL` in `ResQ-Backend/.env` must be an address the other phone can reach. On your own Wi-Fi use the same address as in the app's `EXPO_PUBLIC_API_URL`, without `/api/v1` (e.g. `http://192.168.x.x:3000`). On Render it is set automatically.
+- Each invite works **once** and for **72 hours**; *Resend* makes a new one and cancels the old one; at most 5 invites per contact per day. Changing a contact's number cancels the invite and the verification.
+- **Limitation:** whoever opens the link and accepts first becomes that contact (single use). If the text is forwarded to someone else and they accept, they get the alerts instead; you will see "<their first name> joined your circle" and the contact shows *On ResQ ✓*, so check it is the right person. If not, delete the contact and add it again. Someone whose number is already verified on their account cannot accept an invite sent to a different number.
+
+The FCM key that EAS needs is ready at `F:\ResQ\private\fcm-service-account.json` (made from the backend's Firebase service account; it is outside the project folder and must never be committed). Upload it once:
+```
+cd ResQ-Frontend
+npx eas credentials
+```
+Choose: **Android** > **development** > **Google Service Account** > **Manage your Google Service Account Key for Push Notifications (FCM V1)** > **Set up a Google Service Account Key for Push Notifications (FCM V1)** > **Upload a new service account key** > give the path `F:\ResQ\private\fcm-service-account.json`. Repeat for the **preview** profile if you build that too.
+If EAS rejects the file, download a fresh key instead (free): Firebase console > Project settings > Service accounts > Generate new private key, and upload that file.
+
+### 12.4 Report photos
+The private bucket `report-media` already exists in Supabase. Add these two lines to `ResQ-Backend/.env` (and to Render), then restart the backend:
+```
+SUPABASE_URL=https://<your-project>.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=<service_role key>
+```
+Both are in Supabase > Project Settings > API. The service role key is a secret: never put it in the app.
+
+### 12.5 Phone verification codes for demos (free)
+Real SMS codes need Firebase's paid Blaze plan. For demos add **test phone numbers**: Firebase console > Authentication > Sign-in method > Phone > *Phone numbers for testing*, e.g. `+8801700000001` with code `123456`. Use those numbers when creating demo accounts; they never send an SMS. Real users can tap "Verify later".
+
+### 12.6 Put the backend online (Render free tier)
+At the moment the app reaches the backend on your computer's Wi-Fi address, so it only works on the same Wi-Fi while your PC runs the backend. To make it work anywhere:
+1. Push the project to GitHub (private repository is fine).
+2. https://dashboard.render.com > **New +** > **Blueprint** > pick the repository. Render reads `ResQ-Backend/render.yaml` (set the Blueprint path to `ResQ-Backend/render.yaml` if asked).
+3. Paste the values Render asks for, copied from `ResQ-Backend/.env`: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `DATABASE_URL`, and optionally `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FIREBASE_WEB_API_KEY`.
+4. When it is live, copy its address (e.g. `https://resq-api.onrender.com`) into `ResQ-Frontend/.env` as `EXPO_PUBLIC_API_URL=https://resq-api.onrender.com/api/v1` and restart `npm start` (no rebuild needed).
+
+Free Render services sleep after 15 minutes without traffic and take about a minute to wake. While a journey or SOS is running, the phone pings the server every 10-30 s, which keeps it awake. The missed check-in check runs on the server, so it only runs while the server is awake.
+
+## Part 13: Day 3 checklist (Android phone)
+| # | Do | Expect |
+|---|---|---|
+| 1 | Profile > turn on *Send SOS texts automatically*, allow SMS | Toggle stays on |
+| 2 | Start an SOS (hold the button), let the countdown finish | Contacts get a text without the messaging app opening; circle shows "Text sent automatically from your phone" |
+| 3 | Turn on *Protection mode*, lock the phone, put it in a pocket, shake firmly 3 times | "SOS in 10 s. Tap to cancel" notification; after about 15 s the SOS is active and contacts get the text |
+| 4 | Tap the notification during the countdown, then Cancel | Nobody is alerted |
+| 5 | Start the shortest journey and don’t check in (backend running with ENABLE_SCHEDULER=true) | About 10 minutes after the expected arrival (two 5-minute grace periods), the SOS screen opens and contacts are texted once |
+| 6 | Create an account, tap "Verify later" on the code screen | You reach the app; Profile shows "Phone not verified" |
+| 7 | Phone A: add phone B's number as a contact, tap *Invite* | B receives a text with a link; A's circle shows "Invite sent" |
+| 8 | Phone B (signed in to ResQ): open the link > *Open in ResQ* (or paste the text in *Profile > I have an invite code*) > *Accept invite* | B's Profile shows "verified (via invite)"; A gets "<B> joined your circle"; A's circle shows "On ResQ ✓" |
+| 9 | Phone A: start an SOS | B gets a push notification as well as the text |
+| 10 | Open the same link again | "This invite can't be used" (single use) |
+
+## Part 14: What still cannot be done for free
+| Not done | Why | Free alternative in place |
+|---|---|---|
+| Real SMS sign-in codes for every user | Firebase phone auth beyond test numbers needs the Blaze plan | Email/password, Google sign-in, Firebase test numbers, "Verify later"; numbers of contacts are verified free by accepting an invite text, so push to family works without the paid plan |
+| Automatic texts on iPhone | Apple does not let apps send SMS by themselves | The messaging app opens with the text ready |
+| iPhone builds at all | Apple Developer account, $99/year | Android only |
+| Server texts that don't depend on the phone (e.g. if the phone is off) | SMS gateways charge per text | Texts from the user's own SIM; push to contacts who use ResQ |
+| Guaranteed background running on every phone | Some manufacturers' battery savers kill background apps | Battery optimisation hint; the server's fail-safe still activates a shake SOS |
+| Always-on server | Render's free tier sleeps when idle | Pings during journeys/SOS keep it awake |
+
+**Google Play note:** apps on Google Play may only use the SMS permission if they are the default SMS app or get a policy exception (emergency/safety apps can apply, but approval is not guaranteed). EAS builds and APKs installed directly (sideloaded) are not affected. If ResQ is ever published on Play, either apply for the exception or build a Play version with automatic texts turned off (the app then falls back to the messaging app).

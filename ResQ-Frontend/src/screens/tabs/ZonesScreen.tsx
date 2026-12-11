@@ -10,7 +10,7 @@ import { Chip } from '../../components/Chip';
 import { Input } from '../../components/Input';
 import { Icon } from '../../components/Icon';
 import { IconBadge } from '../../components/IconBadge';
-import { MapCanvas } from '../../components/MapCanvas';
+import { LiveMap, MapMarker } from '../../components/LiveMap';
 import { CallSheet } from '../../components/CallSheet';
 import { colors } from '../../theme';
 import { RootNav } from '../../navigation/types';
@@ -77,13 +77,13 @@ export default function ZonesScreen() {
         ))}
       </ScrollView>
 
-      <MapCanvas
-        height={230}
-        pins={[
-          { id: 'you', x: 46, y: 52, kind: 'you', label: 'You are here' },
-          ...list.map((z) => ({ id: z.id, x: z.x, y: z.y, kind: z.kind as 'police' | 'hospital' | 'safe' })),
+      <LiveMap
+        height={240}
+        markers={[
+          ...(state.zonesCenter ? [{ id: 'you', lat: state.zonesCenter.lat, lng: state.zonesCenter.lng, kind: 'you' as const, label: 'You are here' }] : []),
+          ...list.filter((z) => z.lat != null && z.lng != null).map((z): MapMarker => ({ id: z.id, lat: z.lat!, lng: z.lng!, kind: z.kind, label: z.name })),
         ]}
-        onPinPress={(id) => nav.navigate('ZoneDetail', { id })}
+        onMarkerPress={(id) => { if (id !== 'you') nav.navigate('ZoneDetail', { id }); }}
       />
 
       <View style={styles.stats}>

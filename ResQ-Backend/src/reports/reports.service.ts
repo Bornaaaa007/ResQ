@@ -1,10 +1,12 @@
 import { HttpException, Injectable } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { DatabaseService } from '../database/database.service';
+import { StorageService } from './storage.service';
 import { FlagDto, MediaDto, PublicQuery, SubmitReportDto, UpdateReportDto } from './reports.dto';
 
 @Injectable()
 export class ReportsService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(private readonly db: DatabaseService, private readonly storage: StorageService) {}
 
   categories(uid: string) {
     return this.db.withUser(uid, async (c) => (await c.query('SELECT code, name_en, name_bn, default_severity, is_location_based FROM incident_categories ORDER BY category_id')).rows
@@ -40,7 +42,18 @@ export class ReportsService {
     });
   }
   /** Metadata only: the file itself belongs in private object storage (not part of this build, see docs). */
+  async uploadUrl(uid: string, id: string, mimeType: string) {
+    const ok = await this.db.withUser(uid, async (c) => (await c.query(`SELECT count(*)::int AS n, bool_and(status = 'SUBMITTED') AS open FROM incident_reports WHERE report_id = $1`, [id])).rows[0]);
+    if (!ok.n) throw new HttpException({ code: 'NOT_FOUND', message: 'Report not found' }, 404);
+    if (!ok.open) throw new HttpException({ code: 'REPORT_LOCKED', message: 'Photos can only be added before review starts' }, 409);
+    const count = await this.db.withUser(uid, async (c) => (await c.query('SELECT count(*)::int AS n FROM report_media WHERE report_id = $1', [id])).rows[0].n);
+    if (count >= 4) throw new HttpException({ code: 'TOO_MANY_PHOTOS', message: 'Up to 4 photos per report' }, 409);
+    const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+    const storageKey = `reports/${id}/${randomUUID()}.${ext}`;
+    return { storageKey, uploadUrl: await this.storage.signedUpload(storageKey), method: 'PUT', headers: { 'Content-Type': mimeType } };
+  }
   addMedia(uid: string, id: string, dto: MediaDto) {
+    if (!dto.storageKey.startsWith(`reports/${id}/`)) throw new HttpException({ code: 'VALIDATION_FAILED', message: 'storageKey does not belong to this report' }, 400);
     return this.db.withUser(uid, async (c) => {
       const r = await c.query('INSERT INTO report_media (report_id, storage_key, mime_type, size_bytes, sha256) VALUES ($1,$2,$3,$4,$5) RETURNING media_id', [id, dto.storageKey, dto.mimeType, dto.sizeBytes, dto.sha256]);
       return { mediaId: r.rows[0].media_id };

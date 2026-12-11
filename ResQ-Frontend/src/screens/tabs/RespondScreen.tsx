@@ -53,14 +53,14 @@ export default function RespondScreen() {
   const n = state.contacts.length;
 
   const trigger = async () => {
-    try { await actions.startSos('BUTTON'); nav.navigate('ActiveSOS'); } catch (e) { toast.show(errorText(e)); }
+    try { await actions.beginSos('BUTTON'); nav.navigate('ActiveSOS'); } catch (e) { toast.show(errorText(e)); }
   };
 
   /** Live location is only ever shared inside an SOS or a journey (blueprint: no background tracking). */
   const shareLive = async () => {
     const c = state.contacts[0]; const j = state.journey;
     if (!c) { nav.navigate('TrustedCircle'); return; }
-    if (state.sos.status === 'active') { nav.navigate('ActiveSOS'); return; }
+    if (state.sos.status === 'active' || state.sos.status === 'countdown') { nav.navigate('ActiveSOS'); return; }
     if (!j.id) { toast.show('Start a journey to share your live location.'); nav.navigate('Main', { screen: 'Travel' }); return; }
     try { const l = await api.createJourneyShareLink(j.id, c.id); await Share.share({ message: `Follow my journey live (link expires automatically): ${l.url}` }); setAlerted(false); }
     catch (e) { toast.show(errorText(e)); }
@@ -80,7 +80,7 @@ export default function RespondScreen() {
         <AppText variant="small" tone="muted" center>
           {n > 0 ? `Your ${n} trusted contact${n === 1 ? '' : 's'} will be alerted and your live location shared.` : 'Add trusted contacts so they can be alerted when you send an SOS.'}
         </AppText>
-        {state.sos.status === 'active' ? <Button label="Return to active SOS" variant="pink" icon="radio" onPress={() => nav.navigate('ActiveSOS')} /> : null}
+        {state.sos.status === 'active' || state.sos.status === 'countdown' ? <Button label="Return to active SOS" variant="pink" icon="radio" onPress={() => nav.navigate('ActiveSOS')} /> : null}
       </Card>
 
       <View style={styles.head}>

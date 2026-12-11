@@ -4,6 +4,8 @@
 !.env.example
 *.pem
 *serviceAccount*.json
+*service-account*.json
+.env.bak*
 *firebase-adminsdk*.json
 *.keystore
 *.jks

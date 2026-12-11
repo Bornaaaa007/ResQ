@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import { FlowHeader } from '../../components/Headers';
 import { AppText } from '../../components/AppText';
@@ -12,11 +12,16 @@ import { StepBar } from '../../components/Progress';
 import { colors } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useApp } from '../../state/store';
-import { incidentTypes } from '../../data/sample';
+import { categories } from '../../data/categories';
 
 export default function ReportTypeScreen({ navigation }: RootProps<'ReportType'>) {
-  const { state, dispatch } = useApp();
+  const { state, dispatch, actions } = useApp();
   const sel = state.draft.type;
+  const list = categories();   // re-read on every render; categoriesVersion bumps when the server list arrives
+  const [loading, setLoading] = useState(list.length === 0);
+  const [error, setError] = useState<string | null>(null);
+  const load = () => { setLoading(true); setError(null); actions.loadCategories().catch((e) => setError(e.message)).finally(() => setLoading(false)); };
+  useEffect(() => { if (list.length === 0) load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const cancel = () => { dispatch({ type: 'resetDraft' }); navigation.navigate('Main'); };
 
   return (
@@ -51,17 +56,24 @@ export default function ReportTypeScreen({ navigation }: RootProps<'ReportType'>
         {sel ? <AppText variant="label" tone="accent">1 selected</AppText> : null}
       </View>
 
-      {incidentTypes.map((t) => {
-        const on = sel === t.id;
+      {loading && list.length === 0 ? <ActivityIndicator color={colors.navy} /> : null}
+      {error && list.length === 0 ? (
+        <Card tone="pink" style={{ gap: 8 }}>
+          <AppText variant="bodyStrong">{error}</AppText>
+          <Button label="Try again" variant="secondary" icon="refresh-cw" onPress={load} />
+        </Card>
+      ) : null}
+      {list.map((t) => {
+        const on = sel === t.code;
         return (
-          <Pressable key={t.id} onPress={() => dispatch({ type: 'patchDraft', patch: { type: t.id } })}
+          <Pressable key={t.code} onPress={() => dispatch({ type: 'patchDraft', patch: { type: t.code } })}
             accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={t.title}>
             <Card tone={on ? 'horizon' : 'ivory'} edge={on ? colors.bordeaux : undefined} style={on && { borderColor: colors.horizonDeep, borderWidth: 2 }}>
               <View style={styles.row}>
                 <IconBadge name={t.icon} tone={on ? 'bordeaux' : 'horizon'} />
                 <View style={{ flex: 1 }}>
                   <AppText variant="h3">{t.title}</AppText>
-                  <AppText variant="small" tone="muted" numberOfLines={2}>{t.text}</AppText>
+                  <AppText variant="small" tone="muted" numberOfLines={2}>{t.text || ' '}</AppText>
                 </View>
                 <View style={[styles.radio, on && styles.radioOn]}>{on ? <Icon name="check" size={14} color={colors.ivory} /> : null}</View>
               </View>

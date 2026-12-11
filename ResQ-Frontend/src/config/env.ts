@@ -24,6 +24,11 @@ function resolveApiUrl(url: string): string {
 export const env = {
   apiUrl: resolveApiUrl(configuredApiUrl),
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
+  /** Map tiles. Default: OpenStreetMap (free, fair use). For heavy use set a free-tier provider URL with its key here. */
+  mapTileUrl: process.env.EXPO_PUBLIC_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  mapAttribution: process.env.EXPO_PUBLIC_MAP_ATTRIBUTION || '&copy; OpenStreetMap contributors',
+  /** EAS project id for Expo push tokens (eas.json / app config extra.eas.projectId also work). */
+  easProjectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? '',
 };
 
 export const apiConfigured = () => /^https?:\/\//.test(env.apiUrl);

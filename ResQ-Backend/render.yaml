@@ -27,4 +27,13 @@ services:
         sync: false
       - key: DATABASE_URL             # Supabase Session pooler string, password URL-encoded
         sync: false
+      # Day 2 (optional, free): report photos and the admin console. Leave unset to switch the feature off cleanly.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY   # secret
+        sync: false
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
+      - key: PUSH_ENABLED
+        value: "true"
       # PUBLIC_BASE_URL is optional on Render: the app falls back to Render's RENDER_EXTERNAL_URL automatically.

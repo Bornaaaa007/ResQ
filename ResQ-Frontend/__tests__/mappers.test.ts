@@ -13,9 +13,8 @@ describe('phone numbers', () => {
 });
 
 describe('report mapping', () => {
-  it('maps every UI incident type to a backend category and back', () => {
-    for (const t of ['harassment', 'suspicious', 'unsafe', 'accident', 'theft', 'road', 'other'] as const) expect(codeToIncident(incidentToCode(t))).toBe(t);
-    expect(codeToIncident('POOR_LIGHTING')).toBe('unsafe'); expect(codeToIncident('SOMETHING_NEW')).toBe('other');
+  it('uses the server category codes as they are (the list comes from GET /reports/categories)', () => {
+    for (const c of ['HARASSMENT', 'POOR_LIGHTING', 'THEFT', 'OTHER']) expect(codeToIncident(incidentToCode(c))).toBe(c);
   });
   it('urgency <-> severity', () => {
     expect([urgencyToSeverity('Low'), urgencyToSeverity('Moderate'), urgencyToSeverity('High')]).toEqual([2, 3, 5]);
@@ -30,7 +29,7 @@ describe('report mapping', () => {
   it('shows honest status labels', () => {
     expect(['SUBMITTED', 'UNDER_REVIEW', 'VERIFIED', 'REJECTED', 'DUPLICATE'].map(reportStatus)).toEqual(['Pending review', 'Pending review', 'Live', 'Not published', 'Not published']);
     const r = fromApiReport({ reportId: 'r1', referenceNo: 'RQ-REP-1', category: 'THEFT', severity: 5, landmark: 'Gate', description: null, createdAt: '2026-01-01T00:00:00Z', status: 'VERIFIED' });
-    expect(r).toMatchObject({ id: 'r1', type: 'theft', urgency: 'High', status: 'Live', own: true, description: '' });
+    expect(r).toMatchObject({ id: 'r1', type: 'THEFT', urgency: 'High', status: 'Live', own: true, description: '' });
   });
 });
 
@@ -38,7 +37,9 @@ describe('contacts, settings, profile', () => {
   it('maps contacts and verified from consent', () => expect(fromApiContact({ id: 'c', name: 'N', relation: 'Mother', phone: '+8801', role: 'Primary', verified: false, priority: 1 })).toMatchObject({ verified: false, role: 'Primary' }));
   it('settings round trip; locationAccess never goes to the server', () => {
     expect(toApiSettings({ shakeToSos: false, priorityAlerts: true, locationAccess: true })).toEqual({ shakeEnabled: false, notifyPush: true });
-    expect(fromApiSettings({ shakeEnabled: true, discreetMode: false, shareLocationOnJourney: true, notifyPush: false }, true)).toEqual({ shakeToSos: true, discreetMode: false, shareLocationOnJourney: true, priorityAlerts: false, locationAccess: true });
+    expect(fromApiSettings({ shakeEnabled: true, discreetMode: false, shareLocationOnJourney: true, notifyPush: false }, true)).toEqual({ shakeToSos: true, discreetMode: false, shareLocationOnJourney: true, priorityAlerts: false, locationAccess: true, autoSms: false, protectionMode: false });
+    // phone-only settings (Day 3) never go to the server
+    expect(toApiSettings({ autoSms: true, protectionMode: true, discreetMode: true })).toEqual({ discreetMode: true });
   });
   it('profile identity mode', () => {
     expect(fromApiProfile({ fullName: 'A B', phone: null, phoneVerified: true, email: 'a@b.co', identityMode: 'FIRST_NAME', anonymousLabel: 'Commuter #1' })).toMatchObject({ identityMode: 'firstName', phone: '', phoneVerified: true });

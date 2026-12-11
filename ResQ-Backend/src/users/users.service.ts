@@ -16,7 +16,7 @@ export const toSettings = (r: any) => ({
   highContrast: r.high_contrast, voiceGuidance: r.voice_guidance, discreetMode: r.discreet_mode, shareLocationOnJourney: r.share_location_on_journey,
 });
 const toProfile = (r: any) => ({
-  uid: r.user_id, fullName: r.full_name, email: r.email, phone: r.phone, phoneVerified: !!r.phone_verified_at, preferredLanguage: r.preferred_language,
+  uid: r.user_id, fullName: r.full_name, email: r.email, phone: r.phone, phoneVerified: !!r.phone_verified_at, phoneVerifiedVia: r.phone_verified_via ?? null, preferredLanguage: r.preferred_language,
   identityMode: r.identity_mode, anonymousLabel: r.anonymous_label, onboardingCompleted: !!r.onboarding_completed_at, accountStatus: r.account_status, createdAt: r.created_at,
 });
 

@@ -28,12 +28,17 @@ module.exports = ({ config } = {}) => {
     infoPlist: {
       NSLocationWhenInUseUsageDescription: 'ResQ uses your location only during an SOS, a journey, or when you ask for nearby help zones.',
       NSContactsUsageDescription: 'ResQ lets you pick a trusted contact from your phone. Nothing is uploaded except the contact you choose.',
+      NSMotionUsageDescription: 'ResQ listens for three firm shakes to start an SOS while the app is open.',
+      NSLocationAlwaysAndWhenInUseUsageDescription: 'During an SOS or a journey ResQ keeps sharing your location with your circle while the phone is locked.',
     },
   },
   android: {
     ...base.android,
     ...(androidServices ? { googleServicesFile: androidServices } : {}),
-    permissions: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'],
+    // SEND_SMS: automatic SOS texts from the user's own SIM. FOREGROUND_SERVICE(_LOCATION) + WAKE_LOCK: protection mode.
+    // No ACCESS_BACKGROUND_LOCATION: the service is always started while the app is on screen, which Android allows without it.
+    permissions: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS', 'VIBRATE', 'CAMERA', 'SEND_SMS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION', 'WAKE_LOCK'],
+    blockedPermissions: ['android.permission.ACCESS_BACKGROUND_LOCATION'],
   },
   plugins: [
     ...base.plugins.filter((p) => KEEP.includes(Array.isArray(p) ? p[0] : p)),
@@ -44,8 +49,23 @@ module.exports = ({ config } = {}) => {
     // iOS URL scheme = REVERSED_CLIENT_ID from GoogleService-Info.plist (only needed for Google sign-in on iOS)
     ['@react-native-google-signin/google-signin', { iosUrlScheme: process.env.GOOGLE_IOS_URL_SCHEME || 'com.googleusercontent.apps.REPLACE_ME' }],
     ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
-    ['expo-location', { locationWhenInUsePermission: 'ResQ uses your location only during an SOS, a journey, or when you ask for nearby help zones.' }],
+    ['expo-location', {
+      locationWhenInUsePermission: 'ResQ uses your location only during an SOS, a journey, protection mode, or when you ask for nearby help zones.',
+      isAndroidForegroundServiceEnabled: true,
+      isAndroidBackgroundLocationEnabled: false,
+      isIosBackgroundLocationEnabled: true,
+    }],
     ['expo-contacts', { contactsPermission: 'ResQ lets you pick a trusted contact from your phone.' }],
+    // Push through the free Expo push service. Android delivery needs FCM V1 credentials uploaded once with `eas credentials` (free).
+    ['expo-notifications', { color: '#C8102E' }],
+    ['expo-image-picker', { photosPermission: 'ResQ lets you attach photos to a safety report. Only moderators see them.', cameraPermission: 'ResQ lets you take a photo for a safety report.', microphonePermission: false }],
+    'expo-task-manager',
+    ['expo-sensors', { motionPermission: 'ResQ listens for three firm shakes to start an SOS while the app is open.' }],
   ],
+  extra: {
+    ...(base.extra || {}),
+    // Filled in by `eas init` (free). Needed for push tokens. Can also be given as EXPO_PUBLIC_EAS_PROJECT_ID.
+    eas: { ...((base.extra || {}).eas || {}), ...(process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : {}) },
+  },
   };
 };

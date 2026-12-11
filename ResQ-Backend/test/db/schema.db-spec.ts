@@ -9,9 +9,9 @@ describe('migrations & seeds', () => {
     const r = await q(`SELECT count(*)::int n FROM pg_tables WHERE schemaname='public' AND tablename NOT LIKE 'location_pings\\_2%' AND tablename<>'schema_migrations'`);
     expect(r.rows[0].n).toBe(44);
   });
-  it('applies all 17 migrations in blueprint order', async () => {
+  it('applies all 20 migrations in order (17 blueprint + 107 alert delivery + 108 admin tools + 109 contact invites)', async () => {
     const r = await q(`SELECT name FROM schema_migrations ORDER BY name`);
-    expect(r.rows.map((x) => x.name.slice(0, 3))).toEqual(['001','002','003','004','005','006','007','008','009','010','011','101','102','103','104','105','106']);
+    expect(r.rows.map((x) => x.name.slice(0, 3))).toEqual(['001','002','003','004','005','006','007','008','009','010','011','101','102','103','104','105','106','107','108','109']);
   });
   it('re-running `up` is a no-op and seeds are idempotent', async () => {
     const before = await q(`SELECT (SELECT count(*) FROM roles)+(SELECT count(*) FROM permissions)+(SELECT count(*) FROM role_permissions)+(SELECT count(*) FROM incident_categories)+(SELECT count(*) FROM safety_weight_config_items)+(SELECT count(*) FROM places) AS n`);

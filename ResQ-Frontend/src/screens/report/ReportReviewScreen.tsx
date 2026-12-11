@@ -8,24 +8,29 @@ import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { Icon } from '../../components/Icon';
 import { IconBadge } from '../../components/IconBadge';
+import { LiveMap } from '../../components/LiveMap';
 import { MapCanvas } from '../../components/MapCanvas';
 import { StepBar } from '../../components/Progress';
 import { colors, radius } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useApp, errorText } from '../../state/store';
 import { useToast } from '../../components/Toast';
-import { incidentLabel, incidentTypes } from '../../data/sample';
+import { incidentIcon, incidentLabel } from '../../data/categories';
 
 export default function ReportReviewScreen({ navigation }: RootProps<'ReportReview'>) {
   const { state, dispatch, actions } = useApp();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const d = state.draft;
-  const icon = incidentTypes.find((t) => t.id === d.type)?.icon ?? 'flag';
+  const icon = incidentIcon(d.type);
 
   const submit = async () => {
     setBusy(true);
-    try { const report = await actions.submitReport(); navigation.replace('ReportSubmitted', { ref: report.ref }); }
+    try {
+      const { report, photoError } = await actions.submitReport();
+      if (photoError) toast.show(`Report sent, but a photo didn’t upload: ${photoError}`);
+      navigation.replace('ReportSubmitted', { ref: report.ref });
+    }
     catch (e) { toast.show(errorText(e)); setBusy(false); }
   };
 
@@ -79,12 +84,14 @@ export default function ReportReviewScreen({ navigation }: RootProps<'ReportRevi
               <Chip label="About 50 m area" tone="horizon" />
             </View>
             <View style={{ marginTop: 8, gap: 8 }}>
-              <MapCanvas height={110} halo={{ x: 48, y: 50, radius: 36, color: colors.bordeaux }} pins={[{ id: 's', x: 48, y: 50, kind: 'incident' }]} />
+              {d.locationMode === 'map' && d.pin
+                ? <LiveMap height={130} markers={[{ id: 's', lat: d.pin.lat, lng: d.pin.lng, kind: 'incident' }]} circle={{ lat: d.pin.lat, lng: d.pin.lng, radiusM: 50 }} />
+                : <MapCanvas height={110} halo={{ x: 48, y: 50, radius: 36, color: colors.bordeaux }} pins={[{ id: 's', x: 48, y: 50, kind: 'incident' }]} />}
               <View style={styles.loc}><Icon name="map-pin" size={16} color={colors.bordeaux} /><AppText variant="bodyStrong" style={{ flex: 1 }} numberOfLines={2}>{d.landmark}</AppText></View>
             </View>
           </View>
-          {d.photoCount > 0 ? (
-            <View style={styles.loc}><Icon name="image" size={16} color={colors.navy} /><AppText variant="bodyStrong">{d.photoCount} photo{d.photoCount > 1 ? 's' : ''} attached</AppText></View>
+          {d.photos.length > 0 ? (
+            <View style={styles.loc}><Icon name="image" size={16} color={colors.navy} /><AppText variant="bodyStrong">{d.photos.length} photo{d.photos.length > 1 ? 's' : ''} attached</AppText></View>
           ) : null}
         </View>
       </Card>

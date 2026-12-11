@@ -18,10 +18,12 @@ import * as Contacts from 'expo-contacts/legacy';
 import { useToast } from '../../components/Toast';
 import { errorText } from '../../state/store';
 import { toE164BD } from '../../services/mappers';
+import { useInvite } from '../../state/useInvite';
 
 export default function SetupContactsScreen({ navigation }: RootProps<'SetupContacts'>) {
   const { state, dispatch, actions } = useApp();
   const toast = useToast();
+  const { invite, offer } = useInvite();
 
   /** Opens the phone's own contact picker (no bulk access to the address book is requested). */
   const pickFromPhone = async () => {
@@ -39,7 +41,8 @@ export default function SetupContactsScreen({ navigation }: RootProps<'SetupCont
       const phone = toE164BD(raw);
       if (!phone) { toast.show('That contact has no valid Bangladeshi mobile number.'); return; }
       if (state.contacts.some((x) => x.phone === phone)) { toast.show('Already in your circle'); return; }
-      await actions.saveContact({ name: c.name || 'Contact', relation: 'Friend', phone, role: state.contacts.length === 0 ? 'Primary' : 'Co-responder' });
+      const saved = await actions.saveContact({ name: c.name || 'Contact', relation: 'Friend', phone, role: state.contacts.length === 0 ? 'Primary' : 'Co-responder' });
+      await offer(saved);
     } catch (e) { toast.show(errorText(e)); }
   };
 
@@ -90,7 +93,8 @@ export default function SetupContactsScreen({ navigation }: RootProps<'SetupCont
         state.contacts.map((c, i) => (
           <ContactRow key={c.id} contact={c} index={i}
             onEdit={() => navigation.navigate('ContactForm', { id: c.id })}
-            onDelete={() => dispatch({ type: 'removeContact', id: c.id })} />
+            onDelete={() => dispatch({ type: 'removeContact', id: c.id })}
+            onInvite={() => invite(c)} />
         ))
       )}
 

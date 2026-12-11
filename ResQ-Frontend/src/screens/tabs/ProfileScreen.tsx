@@ -14,14 +14,17 @@ import { Toggle } from '../../components/Toggle';
 import { colors } from '../../theme';
 import { RootNav } from '../../navigation/types';
 import { useApp } from '../../state/store';
-import { incidentLabel } from '../../data/sample';
-import { Alert, Linking } from 'react-native';
+import { incidentLabel } from '../../data/categories';
+import { Alert, Linking, Platform } from 'react-native';
+import { autoSmsSupported, requestSmsPermission, smsPermissionGranted } from '../../services/sms';
+import { openBatterySettings, protectionSupported } from '../../services/protection';
 import { useAuth } from '../../state/auth';
 import { requestLocationPermission } from '../../services/device';
 import { formatPhone } from '../../services/mappers';
 import { useToast } from '../../components/Toast';
 import { Settings } from '../../types';
 import { timeOfDay } from '../../utils/format';
+import { phoneVerifiedLabel } from '../../services/inviteLogic';
 
 const SETTINGS: { key: keyof Settings; icon: IconName; tone: BadgeTone; title: string; text: string }[] = [
   { key: 'shakeToSos', icon: 'smartphone', tone: 'bordeaux', title: 'Shake to SOS', text: 'Shake firmly to start an alert' },
@@ -45,6 +48,25 @@ export default function ProfileScreen() {
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete', style: 'destructive', onPress: () => auth.deleteAccount().catch((e) => toast.show(e.message)) },
   ]);
+  const ask = (title: string, text: string, ok: string) => new Promise<boolean>((res) => Alert.alert(title, text, [
+    { text: 'Not now', style: 'cancel', onPress: () => res(false) }, { text: ok, onPress: () => res(true) },
+  ], { cancelable: true, onDismiss: () => res(false) }));
+
+  const onAutoSms = async (v: boolean) => {
+    if (!v) { dispatch({ type: 'setSettings', patch: { autoSms: false } }); return; }
+    if (!(await smsPermissionGranted())) {
+      if (!(await ask('Send SOS texts automatically?', 'When an SOS goes out, ResQ texts your trusted circle your live link from your own SIM, without you tapping Send. Normal SMS rates of your plan apply. ResQ never texts anyone at any other time.', 'Continue'))) return;
+      if (!(await requestSmsPermission())) { toast.show('SMS permission is off. ResQ will open your messaging app instead.'); return; }
+    }
+    dispatch({ type: 'setSettings', patch: { autoSms: true } });
+  };
+  const onProtection = async (v: boolean) => {
+    if (!v) { dispatch({ type: 'setSettings', patch: { protectionMode: false } }); return; }
+    if (!(await ask('Turn on protection mode?', 'ResQ keeps running in the background with a “ResQ is protecting you” notification, so shaking your phone 3 times starts an SOS even when it is in your pocket. It uses location and some battery. Some phones may still stop it to save battery: use “Battery optimisation” below to prevent that.', 'Turn on'))) return;
+    if (!settings.locationAccess && !(await requestLocationPermission())) { toast.show('Protection mode needs location access.'); return; }
+    dispatch({ type: 'setSettings', patch: { protectionMode: true, locationAccess: true } });
+  };
+
   const onToggle = async (key: keyof Settings, v: boolean) => {
     if (key !== 'locationAccess') { dispatch({ type: 'setSettings', patch: { [key]: v } }); return; }
     if (v) dispatch({ type: 'setSettings', patch: { locationAccess: await requestLocationPermission() } });
@@ -58,7 +80,7 @@ export default function ProfileScreen() {
           <Avatar name={user.name || 'You'} size={68} index={1} />
           <View style={{ flex: 1, gap: 2 }}>
             <AppText variant="h2" numberOfLines={1}>{user.name || 'Your profile'}</AppText>
-            {user.phone ? <AppText variant="small" tone="muted">{formatPhone(user.phone)}{user.phoneVerified ? ' · verified' : ' · not verified'}</AppText> : null}
+            {user.phone ? <AppText variant="small" tone="muted">{formatPhone(user.phone)} · {phoneVerifiedLabel(user)}</AppText> : null}
             {user.email ? <AppText variant="small" tone="muted" numberOfLines={1}>{user.email}</AppText> : null}
           </View>
         </View>
@@ -83,6 +105,20 @@ export default function ProfileScreen() {
         </View>
       </Card>
 
+      {user.phone && !user.phoneVerified ? (
+        <Card tone="horizon" style={{ gap: 10 }}>
+          <View style={styles.row}>
+            <IconBadge name="smartphone" tone="navy" size={44} />
+            <View style={{ flex: 1 }}>
+              <AppText variant="h3">Phone not verified</AppText>
+              <AppText variant="small" tone="muted">Your SOS and texts to your circle work without it. Verify so that alerts from people who add you to their circle reach your ResQ app. Got a ResQ invite text? Accepting it verifies your number for free.</AppText>
+            </View>
+          </View>
+          <Button label="Verify" variant="secondary" icon="check" onPress={() => nav.navigate('Otp')} />
+          <Button label="I have an invite" variant="ghost" icon="link" onPress={() => nav.navigate('AcceptInvite')} />
+        </Card>
+      ) : null}
+
       <Card onPress={() => nav.navigate('TrustedCircle')} accessibilityLabel="Trusted circle">
         <View style={styles.row}>
           <IconBadge name="users" tone="navy" size={50} />
@@ -91,6 +127,17 @@ export default function ProfileScreen() {
             <AppText variant="small" tone="muted">{contacts.length ? contacts.map((c) => c.name.split(' ')[0]).join(', ') : 'No one added yet'}</AppText>
           </View>
           <Chip label={`${contacts.length}`} tone="pink" />
+          <Icon name="chevron-right" size={20} color={colors.navy} />
+        </View>
+      </Card>
+
+      <Card onPress={() => nav.navigate('AcceptInvite')} accessibilityLabel="I have an invite code">
+        <View style={styles.row}>
+          <IconBadge name="link" tone="horizon" size={50} />
+          <View style={{ flex: 1 }}>
+            <AppText variant="h3">I have an invite code</AppText>
+            <AppText variant="small" tone="muted">Join someone's circle from the link they texted you</AppText>
+          </View>
           <Icon name="chevron-right" size={20} color={colors.navy} />
         </View>
       </Card>
@@ -108,6 +155,40 @@ export default function ProfileScreen() {
           </View>
         ))}
       </Card>
+
+      {Platform.OS === 'android' && protectionSupported() ? (
+        <>
+          <AppText variant="h2">On this phone</AppText>
+          <Card padding={6}>
+            {autoSmsSupported() ? (
+              <View style={styles.setting}>
+                <IconBadge name="message-square" tone="bordeaux" size={40} />
+                <View style={{ flex: 1 }}>
+                  <AppText variant="bodyStrong">Send SOS texts automatically</AppText>
+                  <AppText variant="small" tone="muted">From your own SIM, no tap needed (normal SMS rates)</AppText>
+                </View>
+                <Toggle value={settings.autoSms} onValueChange={onAutoSms} label="Send SOS texts automatically" />
+              </View>
+            ) : null}
+            <View style={[styles.setting, autoSmsSupported() && styles.divider]}>
+              <IconBadge name="shield" tone="navy" size={40} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="bodyStrong">Protection mode</AppText>
+                <AppText variant="small" tone="muted">Keeps shake to SOS working in your pocket. Best effort: some phones may still stop it.</AppText>
+              </View>
+              <Toggle value={settings.protectionMode} onValueChange={onProtection} label="Protection mode" />
+            </View>
+            <View style={[styles.setting, styles.divider]}>
+              <IconBadge name="battery" tone="horizon" size={40} />
+              <View style={{ flex: 1 }}>
+                <AppText variant="bodyStrong">Battery optimisation</AppText>
+                <AppText variant="small" tone="muted">Set ResQ to “Don’t optimise” so protection keeps running</AppText>
+              </View>
+              <Button label="Open" variant="secondary" onPress={openBatterySettings} />
+            </View>
+          </Card>
+        </>
+      ) : null}
 
       <View style={styles.between}>
         <AppText variant="h2">My reports</AppText>

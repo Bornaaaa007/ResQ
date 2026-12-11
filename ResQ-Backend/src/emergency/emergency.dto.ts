@@ -12,3 +12,6 @@ export class StartSosDto {
 }
 export class EndSosDto { @IsOptional() @IsString() @Length(0, 255) note?: string; }
 export class ResolveSosDto extends EndSosDto { @IsOptional() @IsBoolean() falseAlarm?: boolean; }
+export class SmsSentDto { @IsUUID('all', { each: true }) contactIds!: string[]; }
+export class CheckinDto { @IsEnum(['SAFE', 'NEED_HELP']) feeling!: 'SAFE' | 'NEED_HELP'; }
+export class AckDto { @IsOptional() @IsUUID() contactId?: string; }

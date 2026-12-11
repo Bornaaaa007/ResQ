@@ -19,4 +19,7 @@ export class UpdateContactDto {
   @IsOptional() @IsBoolean() notifySms?: boolean;
   @IsOptional() @IsBoolean() canViewLiveLocation?: boolean;
 }
+/** The raw invite token from the SMS link (43 url-safe characters). */
+export class AcceptInviteDto { @IsString() @Matches(/^[A-Za-z0-9_-]{43}$/) token!: string; }
+
 export class PriorityDto { @IsInt() @Min(1) @Max(20) priority!: number; }

@@ -1,0 +1,7 @@
+{
+  "name": "resq-shake",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shake detection that keeps working while the app is in the background (Android, during protection mode). Local Expo module.",
+  "main": "index.ts"
+}

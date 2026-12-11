@@ -32,6 +32,7 @@ export type RootStackParamList = {
   ZoneDetail: { id: string };
   TrustedCircle: undefined;
   ContactForm: { id?: string } | undefined;
+  AcceptInvite: { token?: string } | undefined;
 };
 
 export type RootNav = NativeStackNavigationProp<RootStackParamList>;

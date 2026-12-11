@@ -9,7 +9,10 @@ export class ApiError extends Error {
 type Hooks = { getToken: (force: boolean) => Promise<string | null>; onSessionExpired: () => void };
 let hooks: Hooks = { getToken: async () => null, onSessionExpired: () => {} };
 /** AuthProvider wires Firebase tokens and the "session expired" reaction in here. */
-export const configureHttp = (h: Hooks) => { hooks = h; };
+let configured = false;
+export const configureHttp = (h: Hooks) => { hooks = h; configured = true; };
+/** false in a background task started without the app's UI (then the task wires Firebase tokens itself). */
+export const httpConfigured = () => configured;
 
 export type RequestOptions = {
   body?: unknown;

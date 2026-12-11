@@ -29,3 +29,4 @@ export class PublicQuery {
   @Type(() => Number) @IsNumber() @Min(-180) @Max(180) lng!: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(100) @Max(20000) radius?: number = 3000;
 }
+export class UploadUrlDto { @IsEnum(['image/jpeg', 'image/png', 'image/webp']) mimeType!: string; }
