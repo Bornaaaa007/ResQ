@@ -1,0 +1,30 @@
+# Render "Blueprint": New + > Blueprint > pick this repository.
+# Secrets are marked `sync: false`: Render asks you for them in the dashboard and they are never stored in git.
+# Database migrations are NOT run here: run `npm run db:setup` from your own computer once (see RUN_GUIDE.md).
+services:
+  - type: web
+    name: resq-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free                      # free instances sleep when idle; use a paid always-on plan for the real demo
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: ENABLE_SCHEDULER
+        value: "true"
+      - key: FIREBASE_CHECK_REVOKED
+        value: "true"
+      - key: DATABASE_SSL
+        value: "true"
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY     # paste the whole private_key value; \n sequences or real newlines both work
+        sync: false
+      - key: DATABASE_URL             # Supabase Session pooler string, password URL-encoded
+        sync: false
+      # PUBLIC_BASE_URL is optional on Render: the app falls back to Render's RENDER_EXTERNAL_URL automatically.

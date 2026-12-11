@@ -1,0 +1,11 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.keystore
+*.jks
+credentials.json
+node_modules/

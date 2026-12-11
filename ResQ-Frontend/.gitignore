@@ -1,0 +1,22 @@
+node_modules/
+.expo/
+dist/
+web-build/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+
+# Firebase client config (google-services.json, GoogleService-Info.plist) is deliberately NOT ignored:
+# EAS Build only uploads git-tracked files and the build fails without them. They are client IDs, not secrets.
+# Never commit a Firebase *service-account* key (that belongs to the backend and is git-ignored there).
+
+# Native generated projects
+android/
+ios/
+
+# EAS / local
+*.keystore
+*.jks
+.eas/

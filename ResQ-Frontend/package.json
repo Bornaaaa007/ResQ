@@ -1,0 +1,78 @@
+{
+  "name": "resq",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "node scripts/start.js",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "lint:copy": "node scripts/check-copy.js",
+    "test": "jest",
+    "prebuild": "expo prebuild",
+    "doctor": "node scripts/doctor.js",
+    "eas:dev": "eas build --profile development --platform android",
+    "eas:preview": "eas build --profile preview --platform android"
+  },
+  "dependencies": {
+    "@expo-google-fonts/fraunces": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.1",
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-firebase/app": "^27.2.0",
+    "@react-native-firebase/auth": "^27.2.0",
+    "@react-native-google-signin/google-signin": "^17.0.0",
+    "@react-navigation/bottom-tabs": "^7.4.0",
+    "@react-navigation/native": "^7.1.8",
+    "@react-navigation/native-stack": "^7.3.16",
+    "expo": "~58.1.2",
+    "expo-battery": "~58.0.3",
+    "expo-build-properties": "~58.0.12",
+    "expo-constants": "~58.0.16",
+    "expo-contacts": "~58.0.12",
+    "expo-crypto": "~58.0.7",
+    "expo-dev-client": "~58.0.22",
+    "expo-font": "~58.0.12",
+    "expo-location": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/react": "~19.3.0",
+    "babel-preset-expo": "~58.0.24",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "moduleNameMapper": { "^expo-constants$": "<rootDir>/__tests__/__mocks__/expoConstants.ts" },
+    "testMatch": [
+      "<rootDir>/__tests__/**/*.test.ts"
+    ],
+    "transform": {
+      "^.+\\.tsx?$": [
+        "ts-jest",
+        {
+          "diagnostics": false,
+          "tsconfig": {
+            "jsx": "react",
+            "esModuleInterop": true,
+            "module": "commonjs",
+            "target": "ES2020",
+            "strict": false
+          }
+        }
+      ]
+    }
+  }
+}
