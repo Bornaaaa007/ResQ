@@ -16,6 +16,7 @@ import { colors, radius } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useApp } from '../../state/store';
 import { incidentLabel, timeOptions } from '../../data/categories';
+import { safeBack } from '../../navigation/safeBack';
 import { DraftPhoto, Urgency } from '../../types';
 
 const URGENCY: { id: Urgency; radius: string; icon: 'minus-circle' | 'alert-triangle' | 'alert-octagon' }[] = [
@@ -78,7 +79,7 @@ export default function ReportDetailsScreen({ navigation }: RootProps<'ReportDet
           <AppText variant="label" tone="muted">Report anchor</AppText>
           <AppText variant="bodyStrong" numberOfLines={1}>{incidentLabel(d.type)} · {d.landmark}</AppText>
         </View>
-        <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><AppText variant="bodyStrong" tone="link">Edit</AppText></Pressable>
+        <Pressable onPress={() => safeBack(navigation, 'ReportLocation')} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><AppText variant="bodyStrong" tone="link">Edit</AppText></Pressable>
       </Card>
 
       <View style={{ gap: 8 }}>

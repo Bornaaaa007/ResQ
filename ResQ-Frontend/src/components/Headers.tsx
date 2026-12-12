@@ -9,13 +9,14 @@ import { Avatar } from './Avatar';
 import { Sheet } from './Sheet';
 import { Chip } from './Chip';
 import { IconBadge } from './IconBadge';
+import { safeBack } from '../navigation/safeBack';
 import { useApp } from '../state/store';
 
 export function BackButton({ onPress }: { onPress?: () => void }) {
   const nav = useNavigation();
   return (
     <Pressable
-      onPress={onPress ?? (() => nav.canGoBack() && nav.goBack())}
+      onPress={onPress ?? (() => safeBack(nav as any))}
       accessibilityRole="button"
       accessibilityLabel="Go back"
       hitSlop={8}

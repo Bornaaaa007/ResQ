@@ -108,7 +108,7 @@ const newId = () => (require('expo-crypto') as typeof import('expo-crypto')).ran
 
 async function notifyOwnSos(title: string, body: string) {
   await Notifications.scheduleNotificationAsync({
-    content: { title, body, data: { type: 'OWN_SOS' }, sound: 'default', priority: Notifications.AndroidNotificationPriority.MAX },
+    content: { title, body, data: { type: 'OWN_SOS' }, sound: true, priority: Notifications.AndroidNotificationPriority.MAX },
     trigger: Platform.OS === 'android' ? { channelId: 'sos' } : null,
   }).catch(() => undefined);
 }

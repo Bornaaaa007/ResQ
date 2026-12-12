@@ -13,6 +13,7 @@ import { useApp } from '../../state/store';
 import { errorText } from '../../state/store';
 import { toE164BD, formatPhone } from '../../services/mappers';
 import { Contact } from '../../types';
+import { safeBack } from '../../navigation/safeBack';
 import { useInvite } from '../../state/useInvite';
 
 const ROLES: Contact['role'][] = ['Primary', 'Co-responder', 'Guardian'];
@@ -42,7 +43,7 @@ export default function ContactFormScreen({ navigation, route }: RootProps<'Cont
       toast.show(existing ? 'Contact updated' : 'Contact added');
       // a new contact, or a changed number (the server cleared the old invite): offer the free invite text
       if (!existing || (saved.phone !== existing.phone && saved.invite !== 'accepted')) await offer(saved);
-      navigation.goBack();
+      safeBack(navigation);
     } catch (err) {
       const m = errorText(err);
       if (/already in your circle/i.test(m)) setErrors({ phone: m }); else toast.show(m);

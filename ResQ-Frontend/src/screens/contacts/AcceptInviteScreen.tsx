@@ -13,6 +13,7 @@ import { useApp, errorText } from '../../state/store';
 import { useAuth } from '../../state/auth';
 import { api } from '../../services/api';
 import { parseInviteLink } from '../../services/inviteLogic';
+import { safeBack } from '../../navigation/safeBack';
 import { clearPendingInvite } from '../../services/invites';
 
 type View_ = { kind: 'code' } | { kind: 'loading' } | { kind: 'ready'; inviter: string } | { kind: 'invalid'; message: string };
@@ -56,12 +57,12 @@ export default function AcceptInviteScreen({ navigation, route }: RootProps<'Acc
       await auth.refresh().catch(() => undefined);           // the profile now shows the number as verified (via invite)
       actions.reload().catch(() => undefined);
       toast.show(`You're in ${r.inviterFirstName || view.inviter}'s circle`);
-      navigation.goBack();
+      safeBack(navigation);
     } catch (e) { setView({ kind: 'invalid', message: errorText(e) }); }
     finally { setBusy(false); }
   };
 
-  const leave = () => { clearPendingInvite(); navigation.goBack(); };
+  const leave = () => { clearPendingInvite(); safeBack(navigation); };
 
   const footer = view.kind === 'ready'
     ? <><Button label="Accept invite" icon="check" loading={busy} onPress={accept} /><Button label="Not now" variant="ghost" onPress={leave} /></>

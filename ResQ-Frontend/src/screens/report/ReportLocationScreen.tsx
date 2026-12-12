@@ -14,6 +14,7 @@ import { currentFix } from '../../services/device';
 import { StepBar } from '../../components/Progress';
 import { colors, radius } from '../../theme';
 import { RootProps } from '../../navigation/types';
+import { safeBack } from '../../navigation/safeBack';
 import { useApp } from '../../state/store';
 
 export default function ReportLocationScreen({ navigation }: RootProps<'ReportLocation'>) {
@@ -37,7 +38,7 @@ export default function ReportLocationScreen({ navigation }: RootProps<'ReportLo
       footer={
         <>
           <Button label="Continue to details" iconRight="arrow-right" disabled={!canContinue} onPress={() => navigation.navigate('ReportDetails')} />
-          <Button label="Back to incident type" variant="ghost" icon="arrow-left" onPress={() => navigation.goBack()} />
+          <Button label="Back to incident type" variant="ghost" icon="arrow-left" onPress={() => safeBack(navigation, 'ReportType')} />
         </>
       }
     >

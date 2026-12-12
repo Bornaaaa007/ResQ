@@ -14,6 +14,7 @@ import { colors, fonts, radius } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useAuth } from '../../state/auth';
 import { clock } from '../../utils/format';
+import { safeBack } from '../../navigation/safeBack';
 import { formatPhone } from '../../services/mappers';
 
 export default function OtpScreen({ navigation }: RootProps<'Otp'>) {
@@ -42,7 +43,7 @@ export default function OtpScreen({ navigation }: RootProps<'Otp'>) {
 
   /** In onboarding the next step is the profile; opened later from Profile, it just goes back. */
   const inApp = auth.status === 'ready';
-  const next = () => (inApp ? navigation.goBack() : navigation.navigate('ProfileSetup'));
+  const next = () => (inApp ? safeBack(navigation) : navigation.navigate('ProfileSetup'));
   const verify = async () => {
     setBusy(true);
     try { await auth.confirmPhoneCode(code); setError(''); toast.show('Phone number verified'); next(); }

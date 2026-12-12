@@ -19,6 +19,7 @@ import { useApp } from '../../state/store';
 import { Linking } from 'react-native';
 import { errorText } from '../../state/store';
 import { api } from '../../services/api';
+import { safeBack } from '../../navigation/safeBack';
 import BootScreen from '../system/BootScreen';
 
 export default function ZoneDetailScreen({ route, navigation }: RootProps<'ZoneDetail'>) {
@@ -40,7 +41,7 @@ export default function ZoneDetailScreen({ route, navigation }: RootProps<'ZoneD
 
   React.useEffect(() => {
     if (zone || !state.zonesCenter) return;
-    api.getZone(route.params.id, state.zonesCenter).then(setFetched).catch((e) => { toast.show(errorText(e)); navigation.goBack(); });
+    api.getZone(route.params.id, state.zonesCenter).then(setFetched).catch((e) => { toast.show(errorText(e)); safeBack(navigation); });
   }, [zone, state.zonesCenter]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!zone) return <BootScreen label="Loading help zone…" />;
   const saved = state.savedZones.includes(zone.id);

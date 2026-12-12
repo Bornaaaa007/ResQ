@@ -15,6 +15,7 @@ import { colors, radius } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useApp, errorText } from '../../state/store';
 import { useToast } from '../../components/Toast';
+import { safeBack } from '../../navigation/safeBack';
 import { incidentIcon, incidentLabel } from '../../data/categories';
 
 export default function ReportReviewScreen({ navigation }: RootProps<'ReportReview'>) {
@@ -41,7 +42,7 @@ export default function ReportReviewScreen({ navigation }: RootProps<'ReportRevi
       footer={
         <>
           <Button label="Submit for review" icon="send" loading={busy} onPress={submit} />
-          <Button label="Edit details" variant="outline" icon="edit-2" onPress={() => navigation.goBack()} />
+          <Button label="Edit details" variant="outline" icon="edit-2" onPress={() => safeBack(navigation, 'ReportDetails')} />
           <Button label="Discard report" variant="ghost" onPress={() => { dispatch({ type: 'resetDraft' }); navigation.navigate('Main'); }} />
         </>
       }

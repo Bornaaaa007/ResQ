@@ -14,6 +14,7 @@ import { Toggle } from '../../components/Toggle';
 import { colors } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useApp, errorText } from '../../state/store';
+import { safeBack } from '../../navigation/safeBack';
 import { useToast } from '../../components/Toast';
 
 const STEPS = [
@@ -41,7 +42,7 @@ export default function SOSCountdownScreen({ navigation }: RootProps<'SOSCountdo
       header={<FlowHeader title="SOS" step="Priority alert" />}
       footer={
         <>
-          <Button label="Cancel SOS" variant="outline" icon="x" onPress={() => navigation.goBack()} />
+          <Button label="Cancel SOS" variant="outline" icon="x" onPress={() => safeBack(navigation, 'Main')} />
           <AppText variant="caption" tone="muted" center>Hold for three seconds, then you still have 10 seconds to cancel.</AppText>
         </>
       }
