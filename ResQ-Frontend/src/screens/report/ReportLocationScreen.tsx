@@ -45,7 +45,7 @@ export default function ReportLocationScreen({ navigation }: RootProps<'ReportLo
       <StepBar total={4} current={2} />
       <View style={{ gap: 6 }}>
         <AppText variant="h1">Where did it happen?</AppText>
-        <AppText variant="body" tone="muted">Set the spot. We blur it slightly to protect privacy.</AppText>
+        <AppText variant="body" tone="muted">Set the spot. We blur it slightly to protect your privacy.</AppText>
       </View>
 
       <View style={styles.seg}>

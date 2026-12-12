@@ -137,7 +137,7 @@ export default function ActiveSOSScreen({ navigation }: RootProps<'ActiveSOS'>) 
             <IconBadge name="shield" tone="safe" size={40} />
             <View>
               <AppText variant="h3">Nearby responders</AppText>
-              <AppText variant="small" tone={responders.length ? 'safe' : 'muted'}>{responders.length ? `${responders.length} verified responder(s) notified` : 'None on duty nearby right now'}</AppText>
+              <AppText variant="small" tone={responders.length ? 'safe' : 'muted'}>{responders.length ? `${responders.length} verified responder${responders.length === 1 ? '' : 's'} notified` : 'None on duty nearby right now'}</AppText>
             </View>
           </View>
         </View>

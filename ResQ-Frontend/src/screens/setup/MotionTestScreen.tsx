@@ -63,7 +63,7 @@ export default function MotionTestScreen({ navigation }: RootProps<'MotionTest'>
       <View style={{ alignItems: 'center', gap: 8 }}>
         <Chip label="Shake calibration" icon="smartphone" tone="pink" />
         <AppText variant="h1" center>Test Shake to SOS</AppText>
-        <AppText variant="body" tone="muted" center>Shake your phone firmly three times to check that hands-free alerts will work for you.</AppText>
+        <AppText variant="body" tone="muted" center>Shake your phone firmly 3 times to check that hands-free alerts work for you.</AppText>
       </View>
 
       <Card style={{ gap: 14 }}>
@@ -71,7 +71,7 @@ export default function MotionTestScreen({ navigation }: RootProps<'MotionTest'>
           <Animated.View style={[styles.phone, { transform: [{ rotate }] }]}>
             <View style={styles.screen}>
               <Icon name={done ? 'check' : 'radio'} size={26} color={done ? colors.safeDeep : colors.bordeaux} />
-              <AppText variant="label" tone="accent" style={{ fontSize: 10 }}>{done ? 'SOS ready' : running ? 'Shake now…' : 'Standing by'}</AppText>
+              <AppText variant="label" tone="accent" style={{ fontSize: 11 }}>{done ? 'SOS ready' : running ? 'Shake now…' : 'Standing by'}</AppText>
             </View>
           </Animated.View>
         </View>
@@ -87,7 +87,7 @@ export default function MotionTestScreen({ navigation }: RootProps<'MotionTest'>
             <Icon name="check-circle" size={20} color={colors.safeDeep} />
             <View style={{ flex: 1 }}>
               <AppText variant="bodyStrong">Shake to SOS is ready</AppText>
-              <AppText variant="small" tone="muted">Your phone picked up all three shakes.</AppText>
+              <AppText variant="small" tone="muted">Your phone picked up all 3 shakes.</AppText>
             </View>
           </View>
         ) : (

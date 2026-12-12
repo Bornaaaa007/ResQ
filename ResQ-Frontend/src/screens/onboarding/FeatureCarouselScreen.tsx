@@ -26,7 +26,7 @@ const SLIDES: Slide[] = [
   },
   {
     eyebrow: 'Emergency response', title: 'Get help when you need it',
-    text: 'Hold the SOS button for three seconds, or shake your phone, to alert the people you trust.',
+    text: 'Hold the SOS button for 3 seconds, or shake your phone, to alert the people you trust.',
     icon: 'alert-triangle', next: 'Next: Community help',
     chips: [{ label: 'Hold to send', icon: 'target' }, { label: 'Shake to SOS', icon: 'smartphone' }, { label: 'Quiet mode', icon: 'eye-off' }],
   },

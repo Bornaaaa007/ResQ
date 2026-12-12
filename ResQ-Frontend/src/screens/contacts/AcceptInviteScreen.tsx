@@ -56,7 +56,7 @@ export default function AcceptInviteScreen({ navigation, route }: RootProps<'Acc
       await clearPendingInvite();
       await auth.refresh().catch(() => undefined);           // the profile now shows the number as verified (via invite)
       actions.reload().catch(() => undefined);
-      toast.show(`You're in ${r.inviterFirstName || view.inviter}'s circle`);
+      toast.show(`You’re in ${r.inviterFirstName || view.inviter}’s circle`);
       safeBack(navigation);
     } catch (e) { setView({ kind: 'invalid', message: errorText(e) }); }
     finally { setBusy(false); }
@@ -87,9 +87,9 @@ export default function AcceptInviteScreen({ navigation, route }: RootProps<'Acc
       ) : view.kind === 'invalid' ? (
         <Card tone="pink" style={styles.center}>
           <IconBadge name="alert-circle" tone="bordeaux" size={54} round />
-          <AppText variant="h3" center>This invite can't be used</AppText>
+          <AppText variant="h3" center>This invite can’t be used</AppText>
           <AppText variant="small" tone="muted" center>{view.message}</AppText>
-          <AppText variant="small" tone="muted" center>Invites work once and last 72 hours. Ask them to send a new one from their Trusted circle.</AppText>
+          <AppText variant="small" tone="muted" center>Each invite works once and expires after 72 hours. Ask them to send a new one from their trusted circle.</AppText>
         </Card>
       ) : (
         <>

@@ -50,7 +50,7 @@ export default function ReportReviewScreen({ navigation }: RootProps<'ReportRevi
       <StepBar total={4} current={4} />
       <View style={{ gap: 6 }}>
         <AppText variant="h1">Check your report</AppText>
-        <AppText variant="body" tone="muted">Make sure everything looks right before it goes to moderation.</AppText>
+        <AppText variant="body" tone="muted">Make sure everything looks right before it goes to the moderators.</AppText>
       </View>
 
       <Card tone="horizon" style={{ flexDirection: 'row', gap: 12 }}>

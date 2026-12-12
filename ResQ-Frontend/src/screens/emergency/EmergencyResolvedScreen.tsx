@@ -56,7 +56,7 @@ export default function EmergencyResolvedScreen({ navigation }: RootProps<'Emerg
 
       <Card tone="ivory" style={{ gap: 12 }}>
         <View style={styles.between}>
-          <View><AppText variant="label" tone="muted">Incident ref</AppText><AppText variant="h3">#{ref}</AppText></View>
+          <View><AppText variant="label" tone="muted">Reference</AppText><AppText variant="h3">#{ref}</AppText></View>
           <View style={{ alignItems: 'flex-end' }}><AppText variant="label" tone="muted">Duration</AppText><AppText variant="h3">{clock(dur)} · {timeOfDay(endedAt)}</AppText></View>
         </View>
         {trail.length || state.sos.lastFix ? (
@@ -107,7 +107,7 @@ export default function EmergencyResolvedScreen({ navigation }: RootProps<'Emerg
       <Sheet visible={log} onClose={() => setLog(false)} title="Alert log">
         {[
           [timeOfDay(startedAt), 'SOS started'],
-          ...((state.sos.notifications ?? []).length ? [[timeOfDay(startedAt), `${(state.sos.notifications ?? []).length} alert(s) recorded for your circle / responders`]] : []),
+          ...((state.sos.notifications ?? []).length ? [[timeOfDay(startedAt), `${(state.sos.notifications ?? []).length} alert${(state.sos.notifications ?? []).length === 1 ? '' : 's'} sent to your circle and responders`]] : []),
           ...(state.sos.smsSentAt ? [[timeOfDay(state.sos.smsSentAt), 'Live link texted from your phone']] : []),
           ...(state.sos.notifications ?? []).filter((n) => n.respondedAt && n.responseStatus === 'ACKNOWLEDGED').map((n) => [timeOfDay(new Date(n.respondedAt!).getTime()), `${n.contactName ?? 'A contact'} said they were on the way`]),
           [timeOfDay(endedAt), 'Alert ended'],

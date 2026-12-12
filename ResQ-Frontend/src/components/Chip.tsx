@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius } from '../theme';
+import { colors, fonts, radius } from '../theme';
 import { AppText } from './AppText';
 import { Icon, IconName } from './Icon';
 
@@ -31,7 +31,7 @@ export function Chip({ label, icon, tone = 'horizon', selected, onPress, dot }: 
     <View style={[styles.chip, { backgroundColor: t.bg }]}>
       {dot ? <View style={[styles.dot, { backgroundColor: t.fg }]} /> : null}
       {icon ? <Icon name={icon} size={14} color={t.fg} /> : null}
-      <AppText variant="caption" style={{ color: t.fg, fontFamily: 'Inter_600SemiBold' }}>{label}</AppText>
+      <AppText variant="caption" style={{ color: t.fg, fontFamily: fonts.semi }}>{label}</AppText>
     </View>
   );
   if (!onPress) return body;

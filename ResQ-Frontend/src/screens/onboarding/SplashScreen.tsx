@@ -32,7 +32,7 @@ export default function SplashScreen({ navigation }: RootProps<'Splash'>) {
       contentStyle={styles.content}
       footer={<Button label="Get started" iconRight="arrow-right" onPress={() => navigation.replace('Carousel')} />}
     >
-      <Chip label="Personal & community safety" tone="pink" dot />
+      <Chip label="Personal and community safety" tone="pink" dot />
       <View style={styles.hero}>
         <View style={styles.logoGlow}><Logo size={112} radiusRatio={0.3} /></View>
         <AppText variant="display" style={{ fontSize: 52, lineHeight: 58 }}>ResQ</AppText>

@@ -81,7 +81,7 @@ export default function ReportTypeScreen({ navigation }: RootProps<'ReportType'>
           </Pressable>
         );
       })}
-      <View style={styles.anon}><Icon name="lock" size={15} color={colors.inkMuted} /><AppText variant="small" tone="muted">Your identity stays anonymous to other commuters.</AppText></View>
+      <View style={styles.anon}><Icon name="lock" size={15} color={colors.inkMuted} /><AppText variant="small" tone="muted">Other people never see who sent the report.</AppText></View>
     </Screen>
   );
 }

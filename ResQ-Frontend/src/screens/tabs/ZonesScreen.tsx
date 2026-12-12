@@ -53,21 +53,21 @@ export default function ZonesScreen() {
         <Chip label="Within 2.5 km" icon="target" tone="ivory" />
       </View>
 
-      {state.zonesStatus === 'loading' ? <AppText tone="muted">Finding help zones near you…</AppText> : null}
+      {state.zonesStatus === 'loading' ? <AppText tone="muted">Finding Help Zones near you…</AppText> : null}
       {state.zonesStatus === 'nolocation' ? (
         <Card tone="horizon" style={{ gap: 8 }}>
-          <AppText variant="bodyStrong">Location is needed</AppText>
-          <AppText variant="small" tone="muted">Turn on location access so ResQ can show verified help zones near you.</AppText>
+          <AppText variant="bodyStrong">Location is off</AppText>
+          <AppText variant="small" tone="muted">Turn on location access so ResQ can show verified Help Zones near you.</AppText>
           <Button label="Try again" icon="map-pin" onPress={() => actions.loadZones()} />
         </Card>
       ) : null}
       {state.zonesStatus === 'error' ? (
         <Card tone="pink" style={{ gap: 8 }}>
-          <AppText variant="bodyStrong">Couldn’t load help zones</AppText>
+          <AppText variant="bodyStrong">Couldn’t load Help Zones</AppText>
           <Button label="Try again" icon="rotate-ccw" onPress={() => actions.loadZones()} />
         </Card>
       ) : null}
-      {state.zonesStatus === 'ready' && zones.length === 0 ? <AppText tone="muted">No verified help zones within 2.5 km of you yet.</AppText> : null}
+      {state.zonesStatus === 'ready' && zones.length === 0 ? <AppText tone="muted">No verified Help Zones within 2.5 km of you yet.</AppText> : null}
 
       <Input icon="search" placeholder="Search police, hospitals, pharmacies…" value={q} onChangeText={setQ} />
 
@@ -104,7 +104,7 @@ export default function ZonesScreen() {
       {list.length === 0 ? (
         <Card tone="ivory" style={{ alignItems: 'center', gap: 6 }}>
           <IconBadge name="search" tone="horizon" size={52} round />
-          <AppText variant="h3" center>Nothing matches yet</AppText>
+          <AppText variant="h3" center>No matches</AppText>
           <AppText variant="small" tone="muted" center>Try a different name or choose “All”.</AppText>
         </Card>
       ) : list.map((z) => {

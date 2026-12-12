@@ -52,7 +52,7 @@ export default function SetupContactsScreen({ navigation }: RootProps<'SetupCont
       header={<FlowHeader title="Your circle" step="Step 4 of 4" />}
       footer={
         <>
-          <Button label="Save contacts & set permissions" iconRight="arrow-right" onPress={() => navigation.navigate('Permissions')} />
+          <Button label="Save contacts and continue" iconRight="arrow-right" onPress={() => navigation.navigate('Permissions')} />
           <Button label="Skip for now" variant="ghost" onPress={() => navigation.navigate('Permissions')} />
         </>
       }

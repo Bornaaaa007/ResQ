@@ -120,9 +120,9 @@ export default function HomeScreen() {
       </View>
 
       <SectionHeader title="Nearby help" action="See all" onAction={() => nav.navigate('Main', { screen: 'Zones' })} />
-      {state.zonesStatus === 'nolocation' ? <Card tone="horizon"><AppText variant="small">Turn on location to see verified help zones near you.</AppText></Card> : null}
-      {state.zonesStatus === 'error' ? <Card tone="pink"><AppText variant="small">Couldn’t load help zones. Pull to refresh or try again later.</AppText></Card> : null}
-      {state.zonesStatus === 'ready' && zones.length === 0 ? <Card><AppText variant="small" tone="muted">No verified help zones within 2.5 km yet.</AppText></Card> : null}
+      {state.zonesStatus === 'nolocation' ? <Card tone="horizon"><AppText variant="small">Turn on location to see verified Help Zones near you.</AppText></Card> : null}
+      {state.zonesStatus === 'error' ? <Card tone="pink"><AppText variant="small">Couldn’t load Help Zones. Check your connection and try again.</AppText></Card> : null}
+      {state.zonesStatus === 'ready' && zones.length === 0 ? <Card><AppText variant="small" tone="muted">No verified Help Zones within 2.5 km yet.</AppText></Card> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
         {zones.slice(0, 4).map((z) => (
           <Card key={z.id} onPress={() => nav.navigate('ZoneDetail', { id: z.id })} accessibilityLabel={z.name} style={{ width: 230, gap: 8 }}>
@@ -154,8 +154,8 @@ export default function HomeScreen() {
       <Card tone="pink" style={styles.row}>
         <IconBadge name="sun" tone="bordeaux" round />
         <View style={{ flex: 1 }}>
-          <AppText variant="h3">Tip for tonight</AppText>
-          <AppText variant="small" tone="muted">Prefer lit, busy streets and tell someone when you set off.</AppText>
+          <AppText variant="h3">Safety tip</AppText>
+          <AppText variant="small" tone="muted">Stick to lit, busy streets and tell someone when you set off.</AppText>
         </View>
       </Card>
     </Screen>

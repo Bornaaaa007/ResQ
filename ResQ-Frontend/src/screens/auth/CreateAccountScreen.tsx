@@ -9,7 +9,7 @@ import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
 import { Icon } from '../../components/Icon';
 import { StepBar } from '../../components/Progress';
-import { colors, radius } from '../../theme';
+import { colors, fonts, radius } from '../../theme';
 import { RootProps } from '../../navigation/types';
 import { useAuth } from '../../state/auth';
 import { toE164BD } from '../../services/mappers';
@@ -122,5 +122,5 @@ const styles = StyleSheet.create({
   strengthRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   bar: { width: 26, height: 5, borderRadius: 3 },
   rule: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  link: { fontFamily: 'Inter_700Bold', textDecorationLine: 'underline' },
+  link: { fontFamily: fonts.bold, textDecorationLine: 'underline' },
 });

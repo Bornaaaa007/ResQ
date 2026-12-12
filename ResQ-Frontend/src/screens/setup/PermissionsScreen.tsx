@@ -34,14 +34,14 @@ export default function PermissionsScreen({ navigation }: RootProps<'Permissions
     const next = smsPermissionNext(r);
     dispatch({ type: 'setSettings', patch: { autoSms: next.autoSms } });
     if (next.showSettingsHelp) showSmsBlockedHelp();
-    else if (r !== 'granted') toast.show('No problem: during an SOS ResQ will open your messaging app instead.');
+    else if (r !== 'granted') toast.show('No problem. During an SOS, ResQ will open your messaging app instead.');
   };
   const smsBlocked = autoSms && !smsOk;
   /** Real operating-system permission prompt; the result is what we show, never an assumption. */
   const askLocation = async () => {
     const ok = await requestLocationPermission();
     dispatch({ type: 'setSettings', patch: { locationAccess: ok } });
-    if (!ok) toast.show('Location is off. You can enable it in your phone settings.');
+    if (!ok) toast.show('Location is off. You can turn it on in your phone settings.');
     return ok;
   };
 
@@ -52,15 +52,15 @@ export default function PermissionsScreen({ navigation }: RootProps<'Permissions
       footer={
         <>
           <Button label="Allow & continue" iconRight="arrow-right" onPress={async () => { await askLocation(); dispatch({ type: 'setSettings', patch: { priorityAlerts: true } }); navigation.navigate('MotionTest'); }} />
-          <Button label="Customize permissions later" variant="ghost" onPress={() => navigation.navigate('MotionTest')} />
+          <Button label="Customise permissions later" variant="ghost" onPress={() => navigation.navigate('MotionTest')} />
         </>
       }
     >
       <StepBar total={3} current={2} />
       <Chip label="System permissions" icon="shield" tone="pink" />
       <View style={{ gap: 6 }}>
-        <AppText variant="h1">Enable critical safety access</AppText>
-        <AppText variant="body" tone="muted">ResQ needs two permissions to protect you while you travel and to reach you quickly.</AppText>
+        <AppText variant="h1">Allow key safety access</AppText>
+        <AppText variant="body" tone="muted">ResQ needs two permissions to protect you while you travel and to alert you quickly.</AppText>
       </View>
 
       <Card edge={colors.horizonDeep} style={{ gap: 14 }}>
@@ -114,8 +114,8 @@ export default function PermissionsScreen({ navigation }: RootProps<'Permissions
             </View>
             <Chip label={smsOk && autoSms ? 'On' : smsBlocked ? 'Blocked' : 'Off'} tone={smsOk && autoSms ? 'safe' : smsBlocked ? 'warn' : 'ivory'} dot />
           </View>
-          <AppText variant="small">During an SOS, ResQ texts your trusted circle your live location from your own SIM, without you tapping Send, even if your phone is in your pocket. Normal SMS rates apply. ResQ never texts anyone at any other time.</AppText>
-          {smsBlocked ? <AppText variant="small" tone="muted">Automatic texts: off (your phone blocked it). Tap below for how to allow it.</AppText> : null}
+          <AppText variant="small">During an SOS, ResQ texts your trusted circle your live location from your own SIM, without you tapping Send, even if your phone is in your pocket. Your plan’s normal SMS rates apply. ResQ never texts anyone at any other time.</AppText>
+          {smsBlocked ? <AppText variant="small" tone="muted">Your phone is blocking automatic texts. Tap below to see how to allow them.</AppText> : null}
           <Button label={smsOk && autoSms ? 'Automatic texts allowed' : 'Allow automatic texts'} variant={smsOk && autoSms ? 'outline' : 'secondary'} icon={smsOk && autoSms ? 'check' : 'message-square'} onPress={askSms} />
         </Card>
       ) : null}

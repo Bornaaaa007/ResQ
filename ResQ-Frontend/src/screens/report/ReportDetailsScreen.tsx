@@ -76,7 +76,7 @@ export default function ReportDetailsScreen({ navigation }: RootProps<'ReportDet
       <Card tone="horizon" style={styles.anchor}>
         <IconBadge name="map-pin" tone="navy" size={42} />
         <View style={{ flex: 1 }}>
-          <AppText variant="label" tone="muted">Report anchor</AppText>
+          <AppText variant="label" tone="muted">Location</AppText>
           <AppText variant="bodyStrong" numberOfLines={1}>{incidentLabel(d.type)} · {d.landmark}</AppText>
         </View>
         <Pressable onPress={() => safeBack(navigation, 'ReportLocation')} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><AppText variant="bodyStrong" tone="link">Edit</AppText></Pressable>

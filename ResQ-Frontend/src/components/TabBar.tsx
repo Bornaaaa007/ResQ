@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, shadow } from '../theme';
+import { colors, fonts, radius, shadow } from '../theme';
 import { AppText } from './AppText';
 import { Icon, IconName } from './Icon';
 
@@ -44,7 +44,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                 ]}
               >
                 <Icon name={m.icon} size={sos ? 22 : 20} color={fg} />
-                <AppText variant="caption" style={{ color: fg, fontSize: 11, fontFamily: focused || sos ? 'Inter_700Bold' : 'Inter_500Medium' }}>
+                <AppText variant="caption" style={{ color: fg, fontSize: 11, fontFamily: focused || sos ? fonts.bold : fonts.medium }}>
                   {m.label}
                 </AppText>
               </View>

@@ -57,7 +57,7 @@ export default function ProfileScreen() {
   const smsBlocked = settings.autoSms && !smsOk;
   const onAutoSms = async (v: boolean) => {
     if (!v) { dispatch({ type: 'setSettings', patch: { autoSms: false } }); return; }
-    if (!smsOk && !smsBlocked && !(await ask('Send SOS texts automatically?', 'When an SOS goes out, ResQ texts your trusted circle your live link from your own SIM, without you tapping Send. Normal SMS rates of your plan apply. ResQ never texts anyone at any other time.', 'Continue'))) return;
+    if (!smsOk && !smsBlocked && !(await ask('Send SOS texts automatically?', 'When an SOS goes out, ResQ texts your trusted circle your live link from your own SIM, without you tapping Send. Your plan’s normal SMS rates apply. ResQ never texts anyone at any other time.', 'Continue'))) return;
     const r = await requestSmsPermissionResult(); setSmsOk(r === 'granted');
     const next = smsPermissionNext(r);
     dispatch({ type: 'setSettings', patch: { autoSms: next.autoSms } });
@@ -66,7 +66,7 @@ export default function ProfileScreen() {
   };
   const onProtection = async (v: boolean) => {
     if (!v) { dispatch({ type: 'setSettings', patch: { protectionMode: false } }); return; }
-    if (!(await ask('Turn on protection mode?', 'ResQ keeps running in the background with a “ResQ is protecting you” notification, so shaking your phone 3 times starts an SOS even when it is in your pocket. It uses location and some battery. Some phones may still stop it to save battery: use “Battery optimisation” below to prevent that.', 'Turn on'))) return;
+    if (!(await ask('Turn on protection mode?', 'ResQ keeps running in the background with a “ResQ is protecting you” notification, so shaking your phone 3 times starts an SOS even when it’s in your pocket. It uses location and some battery. Some phones may still stop it to save power. Use “Battery optimisation” below to prevent that.', 'Turn on'))) return;
     if (!settings.locationAccess && !(await requestLocationPermission())) { toast.show('Protection mode needs location access.'); return; }
     dispatch({ type: 'setSettings', patch: { protectionMode: true, locationAccess: true } });
   };
@@ -140,7 +140,7 @@ export default function ProfileScreen() {
           <IconBadge name="link" tone="horizon" size={50} />
           <View style={{ flex: 1 }}>
             <AppText variant="h3">I have an invite code</AppText>
-            <AppText variant="small" tone="muted">Join someone's circle from the link they texted you</AppText>
+            <AppText variant="small" tone="muted">Join someone’s circle from the link they texted you</AppText>
           </View>
           <Icon name="chevron-right" size={20} color={colors.navy} />
         </View>
@@ -169,7 +169,7 @@ export default function ProfileScreen() {
                 <IconBadge name="message-square" tone="bordeaux" size={40} />
                 <View style={{ flex: 1 }}>
                   <AppText variant="bodyStrong">Send SOS texts automatically</AppText>
-                  <AppText variant="small" tone={smsBlocked ? 'accent' : 'muted'}>{smsBlocked ? 'Automatic texts: off (phone blocked it). Tap the switch for how to allow it.' : 'From your own SIM, no tap needed (normal SMS rates)'}</AppText>
+                  <AppText variant="small" tone={smsBlocked ? 'accent' : 'muted'}>{smsBlocked ? 'Blocked by your phone. Tap the switch to see how to allow it.' : 'From your own SIM, no tap needed (normal SMS rates apply)'}</AppText>
                 </View>
                 <Toggle value={settings.autoSms && smsOk} onValueChange={onAutoSms} label="Send SOS texts automatically" />
               </View>
@@ -178,7 +178,7 @@ export default function ProfileScreen() {
               <IconBadge name="shield" tone="navy" size={40} />
               <View style={{ flex: 1 }}>
                 <AppText variant="bodyStrong">Protection mode</AppText>
-                <AppText variant="small" tone="muted">Keeps shake to SOS working in your pocket. Best effort: some phones may still stop it.</AppText>
+                <AppText variant="small" tone="muted">Keeps Shake to SOS working in your pocket. Some phones may still stop it.</AppText>
               </View>
               <Toggle value={settings.protectionMode} onValueChange={onProtection} label="Protection mode" />
             </View>
@@ -219,7 +219,7 @@ export default function ProfileScreen() {
 
       {saved.length > 0 ? (
         <>
-          <AppText variant="h2">Saved help zones</AppText>
+          <AppText variant="h2">Saved Help Zones</AppText>
           {saved.map((z) => (
             <Card key={z.id} onPress={() => nav.navigate('ZoneDetail', { id: z.id })} accessibilityLabel={z.name}>
               <View style={styles.row}>

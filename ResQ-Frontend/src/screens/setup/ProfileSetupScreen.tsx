@@ -30,7 +30,7 @@ export default function ProfileSetupScreen({ navigation }: RootProps<'ProfileSet
 
   const options = [
     { id: 'firstName' as const, title: 'Show my first name', tag: `“${firstName(name) || 'Your name'}”`, text: 'Verified responders see only your first name and approximate distance.', icon: 'users' as const },
-    { id: 'anonymous' as const, title: 'Use an anonymous ID', tag: `“${state.user.anonymousId}”`, text: 'No name is shown to nearby volunteers until you choose to confirm.', icon: 'lock' as const },
+    { id: 'anonymous' as const, title: 'Use an anonymous ID', tag: `“${state.user.anonymousId}”`, text: 'Nearby responders don’t see your name until you choose to share it.', icon: 'lock' as const },
   ];
 
   return (

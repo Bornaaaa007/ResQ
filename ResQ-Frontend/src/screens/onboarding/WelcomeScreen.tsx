@@ -48,7 +48,7 @@ export default function WelcomeScreen({ navigation }: RootProps<'Welcome'>) {
         <Logo size={46} />
         <View style={{ flex: 1 }}>
           <AppText variant="h2">ResQ</AppText>
-          <AppText variant="label" tone="muted" style={{ fontSize: 10 }}>Community & personal safety</AppText>
+          <AppText variant="label" tone="muted" style={{ fontSize: 11 }}>Personal and community safety</AppText>
         </View>
         <Chip label="Online" tone="pink" dot />
       </View>

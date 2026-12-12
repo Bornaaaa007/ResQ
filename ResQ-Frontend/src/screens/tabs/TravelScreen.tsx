@@ -80,7 +80,7 @@ export default function TravelScreen() {
     } catch (e) {
       const code = e instanceof ApiError ? e.code : '';
       setPlan({ kind: 'estimate', minutes: estimateWalkMinutes(from.lat, from.lng, p.lat, p.lng),
-        reason: code === 'ROUTING_UNAVAILABLE' ? 'The road map for this area is not imported yet, so this is a straight-line walking estimate.'
+        reason: code === 'ROUTING_UNAVAILABLE' ? 'Road data for this area isn’t available yet, so this is a straight-line walking estimate.'
           : code === 'NO_ROUTE' ? 'No connected walking route was found, so this is a straight-line estimate.'
           : 'Route planning is unavailable right now, so this is a straight-line estimate.' });
     }

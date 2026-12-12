@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { colors } from '../theme';
+import { colors, fonts } from '../theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
@@ -38,10 +38,10 @@ export function TopBar() {
       <View style={styles.brand}>
         <Logo size={42} />
         <View>
-          <AppText variant="h3" style={{ fontFamily: 'Fraunces_700Bold', fontSize: 20 }}>ResQ</AppText>
+          <AppText variant="h3" style={{ fontFamily: fonts.display, fontSize: 20 }}>ResQ</AppText>
           <View style={styles.status}>
             <View style={[styles.dot, { backgroundColor: ready ? colors.safe : colors.warn }]} />
-            <AppText variant="label" tone={ready ? 'safe' : 'muted'} style={{ fontSize: 10.5 }}>
+            <AppText variant="label" tone={ready ? 'safe' : 'muted'} style={{ fontSize: 11 }}>
               {ready ? 'Circle ready' : 'Add your circle'}
             </AppText>
           </View>
@@ -81,7 +81,7 @@ export function FlowHeader({ title, step, onBack, right, hideBack }: StepProps) 
     <View style={styles.flow}>
       {hideBack ? <View style={{ width: 44 }} /> : <BackButton onPress={onBack} />}
       <View style={{ flex: 1, alignItems: 'center' }}>
-        {step ? <AppText variant="label" tone="accent" style={{ fontSize: 10.5 }}>{step}</AppText> : null}
+        {step ? <AppText variant="label" tone="accent" style={{ fontSize: 11 }}>{step}</AppText> : null}
         <AppText variant="h3" numberOfLines={1}>{title}</AppText>
       </View>
       <View style={{ minWidth: 44, alignItems: 'flex-end' }}>{right}</View>

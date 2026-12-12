@@ -19,7 +19,7 @@ export function mapAuthError(e: unknown): AuthErrorInfo {
     'auth/invalid-verification-code': { code, field: 'code', message: 'That code is not correct. Check the SMS and try again.' },
     'auth/code-expired': { code, field: 'code', message: 'That code has expired. Request a new one.' },
     'auth/session-expired': { code, field: 'code', message: 'That code has expired. Request a new one.' },
-    'auth/billing-not-enabled': { code, message: 'Phone codes need Firebase’s paid plan, which this project does not use. Tap “Verify later”: everything else in ResQ works without it.' },
+    'auth/billing-not-enabled': { code, message: 'Phone verification isn’t available right now. Tap “Verify later”: everything else in ResQ works without it.' },
     'auth/quota-exceeded': { code, message: 'SMS limit reached for now. Please try again later.' },
     'auth/credential-already-in-use': { code, field: 'phone', message: 'This phone number is already linked to another account.' },
     'auth/provider-already-linked': { code, field: 'phone', message: 'A phone number is already verified on this account.' },

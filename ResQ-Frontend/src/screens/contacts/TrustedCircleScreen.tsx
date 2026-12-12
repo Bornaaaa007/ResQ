@@ -24,7 +24,7 @@ export default function TrustedCircleScreen({ navigation }: RootProps<'TrustedCi
         <AppText variant="h1">Your trusted circle</AppText>
         <AppText variant="body" tone="muted">These people are alerted when you send an SOS or miss a journey check-in.</AppText>
         {state.contacts.some((c) => c.invite !== 'accepted') ? (
-          <AppText variant="small" tone="muted">Everyone gets your SOS by text. Invite them to ResQ (a free text from your phone) so alerts also reach their app.</AppText>
+          <AppText variant="small" tone="muted">Everyone gets your SOS by text. Invite them to ResQ (one text from your phone) so alerts also reach their app.</AppText>
         ) : null}
       </View>
       {state.contacts.length === 0 ? (

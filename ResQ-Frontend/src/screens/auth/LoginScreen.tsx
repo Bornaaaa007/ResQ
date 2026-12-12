@@ -38,7 +38,7 @@ export default function LoginScreen({ navigation }: RootProps<'Login'>) {
   const google = async () => { try { await auth.signInWithGoogle(); } catch (err: any) { if (err?.message) toast.show(err.message); } };
 
   const sendReset = async () => {
-    try { await auth.resetPassword(resetEmail); setForgot(false); toast.show('If an account exists, a reset link is on its way'); }
+    try { await auth.resetPassword(resetEmail); setForgot(false); toast.show('If an account exists for that email, a reset link is on its way.'); }
     catch (err: any) { toast.show(err.message); }
   };
 
@@ -47,7 +47,7 @@ export default function LoginScreen({ navigation }: RootProps<'Login'>) {
       <View style={{ gap: 6 }}>
         <Chip label="Secure login" icon="shield" tone="pink" />
         <AppText variant="h1" style={{ marginTop: 6 }}>Welcome back</AppText>
-        <AppText variant="body" tone="muted">Sign in to see your circle, your journeys and your safety settings.</AppText>
+        <AppText variant="body" tone="muted">Log in to see your circle, journeys and safety settings.</AppText>
       </View>
 
       <Card style={{ gap: 16 }}>

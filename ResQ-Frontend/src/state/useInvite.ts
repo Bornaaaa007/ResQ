@@ -24,7 +24,7 @@ export function useInvite() {
   /** Asks once; resolves after the choice (and the text, if chosen) so the caller can then leave the screen. */
   const offer = useCallback((c: Pick<Contact, 'id' | 'name'>) => new Promise<void>((done) => {
     Alert.alert(`Invite ${first(c)} to ResQ?`,
-      `We'll text ${first(c)} a link from your phone (a normal SMS from your plan, free for ResQ). When they open it in ResQ, your SOS alerts also reach their app, not only by text.`,
+      `We’ll text ${first(c)} a link from your phone (a normal SMS on your plan). Once they open it in ResQ, your SOS alerts reach their app as well as their texts.`,
       [
         { text: 'Not now', style: 'cancel', onPress: () => done() },
         { text: `Invite ${first(c)}`, onPress: () => { invite(c).finally(done); } },

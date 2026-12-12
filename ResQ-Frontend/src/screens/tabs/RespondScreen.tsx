@@ -74,9 +74,9 @@ export default function RespondScreen() {
       </View>
 
       <Card tone="bordeaux" elevated style={{ alignItems: 'center', gap: 8, paddingVertical: 20 }}>
-        <Chip label="Hold to prevent accidents" icon="shield" tone="pink" />
+        <Chip label="Hold to avoid false alarms" icon="shield" tone="pink" />
         <SOSButton size={176} onTrigger={trigger} onTap={() => nav.navigate('SOSCountdown')} />
-        <AppText variant="h2" center>Press & hold for 3 seconds</AppText>
+        <AppText variant="h2" center>Press and hold for 3 seconds</AppText>
         <AppText variant="small" tone="muted" center>
           {n > 0 ? `Your ${n} trusted contact${n === 1 ? '' : 's'} will be alerted and your live location shared.` : 'Add trusted contacts so they can be alerted when you send an SOS.'}
         </AppText>
@@ -89,9 +89,9 @@ export default function RespondScreen() {
       </View>
 
       <WayRow icon="phone" tone="sos" title="Call emergency services" tag={`${config.emergencyNumber}`} tagTone="sos" text="Direct line to police, fire and ambulance dispatch." onPress={() => setCall(true)} />
-      <WayRow icon="users" tone="navy" title="Alert trusted contacts" tag={`${n} ready`} tagTone="horizon" text="Starts an SOS: your circle is queued to be alerted and can follow your live location."
+      <WayRow icon="users" tone="navy" title="Alert trusted contacts" tag={`${n} ready`} tagTone="horizon" text="Starts an SOS so your circle is alerted and can follow your live location."
         onPress={() => (n > 0 ? setAlertSheet(true) : nav.navigate('TrustedCircle'))} />
-      <WayRow icon="map-pin" tone="pink" title="Share my live location" tag="Journey / SOS" tagTone="horizon" text="Send your circle an expiring link while you are on a journey or an SOS." onPress={shareLive} />
+      <WayRow icon="map-pin" tone="pink" title="Share my live location" tag="Journey / SOS" tagTone="horizon" text="Send your circle an expiring link during a journey or an SOS." onPress={shareLive} />
       <WayRow icon="smartphone" tone="bordeaux" title="Shake to SOS" tag="Discreet" text="Shake your phone firmly to start an SOS."
         trailing={<Toggle value={state.settings.shakeToSos} onValueChange={(v) => dispatch({ type: 'setSettings', patch: { shakeToSos: v } })} label="Shake to SOS" />} />
 

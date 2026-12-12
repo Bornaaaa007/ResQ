@@ -48,7 +48,7 @@ export async function requestSmsPermissionResult(): Promise<SmsPermissionResult>
     if (await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.SEND_SMS)) return 'granted';
     const r = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.SEND_SMS, {
       title: 'Send SOS texts automatically',
-      message: 'During an SOS, ResQ can text your trusted circle from your own SIM without you tapping Send. Normal SMS rates of your plan apply. ResQ never sends texts at any other time.',
+      message: 'During an SOS, ResQ can text your trusted circle from your own SIM without you tapping Send. Your plan’s normal SMS rates apply. ResQ never sends texts at any other time.',
       buttonPositive: 'Allow', buttonNegative: 'Not now',
     });
     return smsPermissionOutcome(r);

@@ -43,14 +43,14 @@ export default function SOSCountdownScreen({ navigation }: RootProps<'SOSCountdo
       footer={
         <>
           <Button label="Cancel SOS" variant="outline" icon="x" onPress={() => safeBack(navigation, 'Main')} />
-          <AppText variant="caption" tone="muted" center>Hold for three seconds, then you still have 10 seconds to cancel.</AppText>
+          <AppText variant="caption" tone="muted" center>Hold for 3 seconds. You then have 10 seconds to cancel.</AppText>
         </>
       }
     >
       <View style={{ gap: 6 }}>
         <Chip label="Priority protocol" icon="alert-circle" tone="pink" dot />
         <AppText variant="h1">Hold to send SOS</AppText>
-        <AppText variant="body" tone="muted">Keep your finger on the button for three seconds. Let go to stop.</AppText>
+        <AppText variant="body" tone="muted">Keep your finger on the button for 3 seconds. Let go to stop.</AppText>
       </View>
 
       <Card tone="glass" style={{ alignItems: 'center', gap: 10, paddingVertical: 18 }}>
@@ -87,8 +87,8 @@ export default function SOSCountdownScreen({ navigation }: RootProps<'SOSCountdo
         <View style={styles.row}>
           <View style={{ width: 96, height: 72 }}><MapCanvas height={72} pins={[{ id: 'you', x: 50, y: 50, kind: 'you' }]} /></View>
           <View style={{ flex: 1 }}>
-            <View style={styles.loc}><Icon name="crosshair" size={15} color={colors.bordeaux} /><AppText variant="bodyStrong">Location ready</AppText></View>
-            <AppText variant="small" tone="muted">Dhanmondi Lake Walkway, Dhaka</AppText>
+            <View style={styles.loc}><Icon name="crosshair" size={15} color={colors.bordeaux} /><AppText variant="bodyStrong">Location attached</AppText></View>
+            <AppText variant="small" tone="muted">Your live location goes out with the alert.</AppText>
           </View>
         </View>
       </Card>

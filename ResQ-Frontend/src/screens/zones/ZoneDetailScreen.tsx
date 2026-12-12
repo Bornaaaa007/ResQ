@@ -43,13 +43,13 @@ export default function ZoneDetailScreen({ route, navigation }: RootProps<'ZoneD
     if (zone || !state.zonesCenter) return;
     api.getZone(route.params.id, state.zonesCenter).then(setFetched).catch((e) => { toast.show(errorText(e)); safeBack(navigation); });
   }, [zone, state.zonesCenter]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!zone) return <BootScreen label="Loading help zone…" />;
+  if (!zone) return <BootScreen label="Loading Help Zone…" />;
   const saved = state.savedZones.includes(zone.id);
 
   const navigate = async () => {
     if (zone.lat == null || zone.lng == null) { toast.show('No coordinates for this place.'); return; }
     try { await Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${zone.lat},${zone.lng}&travelmode=walking`); }
-    catch { toast.show('Could not open a maps app.'); }
+    catch { toast.show('Couldn’t open a maps app.'); }
   };
 
   const markers: MapMarker[] = [
