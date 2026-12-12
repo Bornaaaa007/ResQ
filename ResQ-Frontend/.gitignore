@@ -9,7 +9,7 @@ web-build/
 *.log
 
 # Firebase client config: the GitHub repository is public, so these are kept out of git.
-# EAS still gets them: .easignore (used by EAS instead of this file) does not exclude them, so `eas build` uploads the
+# EAS still gets them: the repository-root .easignore (used by EAS instead of every .gitignore) does not exclude them, so `eas build` uploads the
 # local copies. Alternative: EAS file environment variables GOOGLE_SERVICES_JSON / GOOGLE_SERVICES_PLIST (see app.config.js).
 # Never commit a Firebase *service-account* key (that belongs to the backend and is git-ignored there).
 google-services.json

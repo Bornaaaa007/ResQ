@@ -1,0 +1,30 @@
+# Used by EAS Build instead of every .gitignore (it must sit at the repository root; paths are relative to it).
+# Same rules as the .gitignore files, except that the Firebase client config
+# (ResQ-Frontend/google-services.json, ResQ-Frontend/GoogleService-Info.plist) IS uploaded to the build.
+
+# Secrets: never upload
+.env
+.env.*
+!.env.example
+*.pem
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+*.keystore
+*.jks
+credentials.json
+
+# The app build does not need the backend at all
+ResQ-Backend/
+
+# Generated / local
+node_modules/
+dist/
+coverage/
+web-build/
+.expo/
+.eas/
+*.log
+.DS_Store
+ResQ-Frontend/android/
+ResQ-Frontend/ios/
