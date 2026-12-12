@@ -64,8 +64,18 @@ let journey: { id: string; status?: string } | null = null;
 async function autoTextIfDue(sosId: string) {
   const uid = await lastUid(); if (!uid) return;
   const local = await loadLocalSettings(uid);
-  // only the automatic way can work without a screen; otherwise the app texts when it is opened
-  if (!local.autoSms || !autoSmsSupported() || !(await smsPermissionGranted())) return;
+  // only the automatic way can work without a screen; otherwise ask the user (once per SOS) to open the app, whose SOS
+  // screen opens the messaging app with the text ready
+  if (!local.autoSms || !autoSmsSupported() || !(await smsPermissionGranted())) {
+    if (AppState.currentState === 'active') return;            // the SOS screen is open and handles it
+    const key = `resq.sosTextPrompt.${sosId}`;
+    if (await AsyncStorage.getItem(key).catch(() => null)) return;
+    const prev = await loadSosText(sosId).catch(() => null);
+    if (prev?.done) return;
+    await AsyncStorage.setItem(key, '1').catch(() => undefined);
+    await notifyOwnSos('Tap to text your circle', 'Your SOS is active. Tap to open ResQ and send your trusted circle your live location by SMS.');
+    return;
+  }
   await textSosCircle(sosId, { autoSms: true, composer: false, once: true }).catch(() => undefined);
 }
 

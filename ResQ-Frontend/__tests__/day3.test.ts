@@ -139,3 +139,19 @@ describe('sign-in without paid SMS', () => {
     expect(mapAuthError({ code: 'unknown', message: 'BILLING_NOT_ENABLED' }).message).toMatch(/Verify later/);
   });
 });
+
+import { smsPermissionNext, smsPermissionOutcome } from '../src/services/sms';
+describe('SMS permission refused by the phone', () => {
+  it('maps Android answers', () => {
+    expect(smsPermissionOutcome('granted')).toBe('granted');
+    expect(smsPermissionOutcome('denied')).toBe('denied');
+    expect(smsPermissionOutcome('never_ask_again')).toBe('blocked');
+    expect(smsPermissionOutcome(undefined)).toBe('unsupported');
+  });
+  it('blocked (restricted settings): explains Settings, keeps the wish so it turns on by itself, texts use the messaging app meanwhile', () => {
+    expect(smsPermissionNext('blocked')).toEqual({ autoSms: true, showSettingsHelp: true });
+    expect(smsPermissionNext('granted')).toEqual({ autoSms: true, showSettingsHelp: false });
+    expect(smsPermissionNext('denied')).toEqual({ autoSms: false, showSettingsHelp: false });
+    expect(smsPermissionNext('unsupported')).toEqual({ autoSms: false, showSettingsHelp: false });
+  });
+});

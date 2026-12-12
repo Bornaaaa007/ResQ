@@ -14,7 +14,8 @@ import { RootProps } from '../../navigation/types';
 import { useApp } from '../../state/store';
 import { requestLocationPermission } from '../../services/device';
 import { useToast } from '../../components/Toast';
-import { autoSmsSupported, requestSmsPermission, smsPermissionGranted } from '../../services/sms';
+import { autoSmsSupported, requestSmsPermissionResult, smsPermissionNext } from '../../services/sms';
+import { showSmsBlockedHelp, useSmsPermission } from '../../services/smsHelp';
 
 const LOCATION_USES: { icon: IconName; title: string; text: string }[] = [
   { icon: 'git-branch', title: 'Safer routes', text: 'Find well-lit paths and avoid reported hazards.' },
@@ -27,13 +28,15 @@ export default function PermissionsScreen({ navigation }: RootProps<'Permissions
   const { state, dispatch } = useApp();
   const toast = useToast();
   const { locationAccess, priorityAlerts, autoSms } = state.settings;
-  const [smsOk, setSmsOk] = React.useState(false);
-  React.useEffect(() => { smsPermissionGranted().then(setSmsOk); }, []);
+  const [smsOk, setSmsOk] = useSmsPermission();
   const askSms = async () => {
-    const ok = await requestSmsPermission(); setSmsOk(ok);
-    dispatch({ type: 'setSettings', patch: { autoSms: ok } });
-    if (!ok) toast.show('No problem: during an SOS ResQ will open your messaging app instead.');
+    const r = await requestSmsPermissionResult(); setSmsOk(r === 'granted');
+    const next = smsPermissionNext(r);
+    dispatch({ type: 'setSettings', patch: { autoSms: next.autoSms } });
+    if (next.showSettingsHelp) showSmsBlockedHelp();
+    else if (r !== 'granted') toast.show('No problem: during an SOS ResQ will open your messaging app instead.');
   };
+  const smsBlocked = autoSms && !smsOk;
   /** Real operating-system permission prompt; the result is what we show, never an assumption. */
   const askLocation = async () => {
     const ok = await requestLocationPermission();
@@ -109,9 +112,10 @@ export default function PermissionsScreen({ navigation }: RootProps<'Permissions
               <AppText variant="label" tone="accent">Recommended</AppText>
               <AppText variant="h2">Automatic SOS texts</AppText>
             </View>
-            <Chip label={smsOk && autoSms ? 'On' : 'Off'} tone={smsOk && autoSms ? 'safe' : 'ivory'} dot />
+            <Chip label={smsOk && autoSms ? 'On' : smsBlocked ? 'Blocked' : 'Off'} tone={smsOk && autoSms ? 'safe' : smsBlocked ? 'warn' : 'ivory'} dot />
           </View>
           <AppText variant="small">During an SOS, ResQ texts your trusted circle your live location from your own SIM, without you tapping Send, even if your phone is in your pocket. Normal SMS rates apply. ResQ never texts anyone at any other time.</AppText>
+          {smsBlocked ? <AppText variant="small" tone="muted">Automatic texts: off (your phone blocked it). Tap below for how to allow it.</AppText> : null}
           <Button label={smsOk && autoSms ? 'Automatic texts allowed' : 'Allow automatic texts'} variant={smsOk && autoSms ? 'outline' : 'secondary'} icon={smsOk && autoSms ? 'check' : 'message-square'} onPress={askSms} />
         </Card>
       ) : null}

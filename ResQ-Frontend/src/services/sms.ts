@@ -25,17 +25,34 @@ export const smsPermissionGranted = async () => {
   if (Platform.OS !== 'android') return false;
   try { return await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.SEND_SMS); } catch { return false; }
 };
+export type SmsPermissionResult = 'granted' | 'denied' | 'blocked' | 'unsupported';
+/**
+ * Pure (unit tested). 'blocked' = Android answered never_ask_again: the user ticked "don't ask again", or, very often for
+ * apps installed outside Google Play (Android 13+ "restricted settings"), Android refuses SMS without showing a dialog.
+ * Only the phone's Settings can change it then.
+ */
+export function smsPermissionOutcome(r: string | null | undefined): SmsPermissionResult {
+  return r === 'granted' ? 'granted' : r === 'never_ask_again' ? 'blocked' : r === 'denied' ? 'denied' : 'unsupported';
+}
+/** What the app does after asking: turn automatic texts on, explain the phone's Settings, or just fall back. */
+export function smsPermissionNext(r: SmsPermissionResult): { autoSms: boolean; showSettingsHelp: boolean } {
+  // blocked: keep the user's wish (autoSms on) so it works by itself once they allow it in Settings; texts use the
+  // messaging app until then (autoSmsMode needs the permission)
+  return { autoSms: r === 'granted' || r === 'blocked', showSettingsHelp: r === 'blocked' };
+}
 /** Asks Android for SEND_SMS (shown with our own explanation first by the calling screen). */
-export async function requestSmsPermission(): Promise<boolean> {
-  if (Platform.OS !== 'android' || !DirectSms.isAvailable()) return false;
+export async function requestSmsPermission(): Promise<boolean> { return (await requestSmsPermissionResult()) === 'granted'; }
+export async function requestSmsPermissionResult(): Promise<SmsPermissionResult> {
+  if (Platform.OS !== 'android' || !DirectSms.isAvailable()) return 'unsupported';
   try {
+    if (await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.SEND_SMS)) return 'granted';
     const r = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.SEND_SMS, {
       title: 'Send SOS texts automatically',
       message: 'During an SOS, ResQ can text your trusted circle from your own SIM without you tapping Send. Normal SMS rates of your plan apply. ResQ never sends texts at any other time.',
       buttonPositive: 'Allow', buttonNegative: 'Not now',
     });
-    return r === PermissionsAndroid.RESULTS.GRANTED;
-  } catch { return false; }
+    return smsPermissionOutcome(r);
+  } catch { return 'blocked'; }
 }
 export const autoSmsSupported = () => Platform.OS === 'android' && DirectSms.isAvailable();
 

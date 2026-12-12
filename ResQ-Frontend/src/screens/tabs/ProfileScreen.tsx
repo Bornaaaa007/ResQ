@@ -16,7 +16,8 @@ import { RootNav } from '../../navigation/types';
 import { useApp } from '../../state/store';
 import { incidentLabel } from '../../data/categories';
 import { Alert, Linking, Platform } from 'react-native';
-import { autoSmsSupported, requestSmsPermission, smsPermissionGranted } from '../../services/sms';
+import { autoSmsSupported, requestSmsPermissionResult, smsPermissionNext } from '../../services/sms';
+import { showSmsBlockedHelp, useSmsPermission } from '../../services/smsHelp';
 import { openBatterySettings, protectionSupported } from '../../services/protection';
 import { useAuth } from '../../state/auth';
 import { requestLocationPermission } from '../../services/device';
@@ -52,13 +53,16 @@ export default function ProfileScreen() {
     { text: 'Not now', style: 'cancel', onPress: () => res(false) }, { text: ok, onPress: () => res(true) },
   ], { cancelable: true, onDismiss: () => res(false) }));
 
+  const [smsOk, setSmsOk] = useSmsPermission();
+  const smsBlocked = settings.autoSms && !smsOk;
   const onAutoSms = async (v: boolean) => {
     if (!v) { dispatch({ type: 'setSettings', patch: { autoSms: false } }); return; }
-    if (!(await smsPermissionGranted())) {
-      if (!(await ask('Send SOS texts automatically?', 'When an SOS goes out, ResQ texts your trusted circle your live link from your own SIM, without you tapping Send. Normal SMS rates of your plan apply. ResQ never texts anyone at any other time.', 'Continue'))) return;
-      if (!(await requestSmsPermission())) { toast.show('SMS permission is off. ResQ will open your messaging app instead.'); return; }
-    }
-    dispatch({ type: 'setSettings', patch: { autoSms: true } });
+    if (!smsOk && !smsBlocked && !(await ask('Send SOS texts automatically?', 'When an SOS goes out, ResQ texts your trusted circle your live link from your own SIM, without you tapping Send. Normal SMS rates of your plan apply. ResQ never texts anyone at any other time.', 'Continue'))) return;
+    const r = await requestSmsPermissionResult(); setSmsOk(r === 'granted');
+    const next = smsPermissionNext(r);
+    dispatch({ type: 'setSettings', patch: { autoSms: next.autoSms } });
+    if (next.showSettingsHelp) showSmsBlockedHelp();
+    else if (r !== 'granted') toast.show('SMS permission is off. ResQ will open your messaging app instead.');
   };
   const onProtection = async (v: boolean) => {
     if (!v) { dispatch({ type: 'setSettings', patch: { protectionMode: false } }); return; }
@@ -165,9 +169,9 @@ export default function ProfileScreen() {
                 <IconBadge name="message-square" tone="bordeaux" size={40} />
                 <View style={{ flex: 1 }}>
                   <AppText variant="bodyStrong">Send SOS texts automatically</AppText>
-                  <AppText variant="small" tone="muted">From your own SIM, no tap needed (normal SMS rates)</AppText>
+                  <AppText variant="small" tone={smsBlocked ? 'accent' : 'muted'}>{smsBlocked ? 'Automatic texts: off (phone blocked it). Tap the switch for how to allow it.' : 'From your own SIM, no tap needed (normal SMS rates)'}</AppText>
                 </View>
-                <Toggle value={settings.autoSms} onValueChange={onAutoSms} label="Send SOS texts automatically" />
+                <Toggle value={settings.autoSms && smsOk} onValueChange={onAutoSms} label="Send SOS texts automatically" />
               </View>
             ) : null}
             <View style={[styles.setting, autoSmsSupported() && styles.divider]}>
