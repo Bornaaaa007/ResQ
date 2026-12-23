@@ -70,7 +70,7 @@ npm run build && npm start        # or: npm run start:dev
 Open http://localhost:3000/api/v1/health/ready. Expected: `ready` with `database: up`, `firebase: up`. Swagger: http://localhost:3000/api/docs.
 
 ### 2.4 Deploy it (so the phone can reach it)
-1. Make a **private** GitHub repository from the `ResQ-Backend` folder: `git init`, `git add -A`, `git commit -m "backend"`, push. Check `git status` first: `.env` must not appear.
+1. Push the whole project (the folder that holds `render.yaml`, `ResQ-Backend` and `ResQ-Frontend`) to GitHub. Check `git status` first: `.env` must not appear.
 2. Render > **New** > **Blueprint** > pick the repository (it reads `render.yaml`). Render asks for four secrets: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `DATABASE_URL`. Use the same values as your `.env`. Paste the private key either with `\n` sequences or with real line breaks; surrounding quotes are tolerated.
 3. Wait for the deploy. Your address looks like `https://resq-api-xxxx.onrender.com`. `PUBLIC_BASE_URL` is picked up automatically from Render.
 4. Check it from your computer:
@@ -359,9 +359,9 @@ Real SMS codes need Firebase's paid Blaze plan. For demos add **test phone numbe
 ### 12.6 Put the backend online (Render free tier)
 At the moment the app reaches the backend on your computer's Wi-Fi address, so it only works on the same Wi-Fi while your PC runs the backend. To make it work anywhere:
 1. Push the project to GitHub (private repository is fine).
-2. https://dashboard.render.com > **New +** > **Blueprint** > pick the repository. Render reads `ResQ-Backend/render.yaml` (set the Blueprint path to `ResQ-Backend/render.yaml` if asked).
+2. https://dashboard.render.com > **New +** > **Blueprint** > pick the repository. Render reads `render.yaml` at the top of the repository.
 3. Paste the values Render asks for, copied from `ResQ-Backend/.env`: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `DATABASE_URL`, and optionally `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FIREBASE_WEB_API_KEY`.
-4. When it is live, copy its address (e.g. `https://resq-api.onrender.com`) into `ResQ-Frontend/.env` as `EXPO_PUBLIC_API_URL=https://resq-api.onrender.com/api/v1` and restart `npm start` (no rebuild needed).
+4. When it is live, copy its address (e.g. `https://resq-api.onrender.com`) into `ResQ-Frontend/.env` as `EXPO_PUBLIC_API_URL=https://resq-api.onrender.com` (no `/api/v1` at the end; the app adds it) and restart `npm start` (no rebuild needed).
 
 Free Render services sleep after 15 minutes without traffic and take about a minute to wake. While a journey or SOS is running, the phone pings the server every 10-30 s, which keeps it awake. The missed check-in check runs on the server, so it only runs while the server is awake.
 

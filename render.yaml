@@ -1,10 +1,12 @@
-# Render "Blueprint": New + > Blueprint > pick this repository.
+# Render "Blueprint": New > Blueprint > pick this repository. Render finds this file by itself at the top of the repository.
 # Secrets are marked `sync: false`: Render asks you for them in the dashboard and they are never stored in git.
 # Database migrations are NOT run here: run `npm run db:setup` from your own computer once (see RUN_GUIDE.md).
 services:
   - type: web
     name: resq-api
     runtime: docker
+    rootDir: ResQ-Backend           # the backend is a subfolder; Dockerfile path and build context are relative to it
+    region: singapore               # closest to the Supabase database; cannot be changed after creation
     dockerfilePath: ./Dockerfile
     plan: free                      # free instances sleep when idle; use a paid always-on plan for the real demo
     healthCheckPath: /api/v1/health
@@ -17,6 +19,8 @@ services:
         value: "true"
       - key: FIREBASE_CHECK_REVOKED
         value: "true"
+      - key: DB_POOL_MAX              # stay under Supabase's session pooler limit when a PC backend also runs
+        value: "5"
       - key: DATABASE_SSL
         value: "true"
       - key: FIREBASE_PROJECT_ID

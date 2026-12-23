@@ -43,7 +43,7 @@ Set `EXPO_PUBLIC_API_URL` to the URL of this backend (LAN IP when testing on a p
 verification, run **one** scheduler-enabled instance or several (jobs are safe under concurrency), and rotate the service-account key periodically.
 
 ## Deploying (Render, Docker)
-`Dockerfile` and `render.yaml` are included. Push this folder to its own GitHub repository, then Render > New > Blueprint.
+`Dockerfile` is in this folder and `render.yaml` is at the top of the repository. In Render: New > Blueprint > pick the repository.
 Fill the four secret variables Render asks for (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `DATABASE_URL`).
 `PUBLIC_BASE_URL` is taken from Render's `RENDER_EXTERNAL_URL` when you do not set it. Run the migrations from your own computer
 (`npm run db:setup`), never from the container. Free instances sleep when idle: the first request can take about a minute and the

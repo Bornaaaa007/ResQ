@@ -17,7 +17,7 @@ Expo app ──(Firebase ID token)──▶ NestJS API ──(user-scoped transa
 | `database/seeds/` | idempotent lookup/RBAC/weights seeds + `004_dev_sample_data.sql` (synthetic, dev only) |
 | `database/scripts/local_supabase_shim.sql` | local/CI only: emulates Supabase roles + `auth.jwt()` |
 | `scripts/` | `migrate.js` (runner), `doctor.js` (preflight), `grant-role.ts` (first admin), `backfill-claims.ts`, doc generators |
-| `Dockerfile`, `render.yaml` | container image and Render blueprint for deploying the API (see `../RUN_GUIDE.md`) |
+| `Dockerfile`, `../render.yaml` | container image and Render blueprint for deploying the API (see `../RUN_GUIDE.md`) |
 | `test/` | unit (35), database (72), API end-to-end (33) |
 | `docs/` | all documentation (start with `SETUP_GUIDE.md`) |
 
