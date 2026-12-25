@@ -6,7 +6,7 @@
   "build": {
     "base": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://REPLACE-WITH-YOUR-BACKEND-URL",
+        "EXPO_PUBLIC_API_URL": "https://resq-8pv9.onrender.com",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "1014733273051-i6u0a4iod3mprt5nbtfkt25fiosmgrdl.apps.googleusercontent.com"
       }
     },
